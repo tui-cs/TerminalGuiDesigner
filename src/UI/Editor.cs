@@ -195,34 +195,38 @@ public class Editor : Runnable, IErrorReporter
     {
         if (!string.IsNullOrWhiteSpace(options.Path))
         {
-            try
+            app.AddTimeout(TimeSpan.Zero, () =>
             {
-                var toLoadOrCreate = new FileInfo(options.Path);
-
-                if (toLoadOrCreate.Exists)
-                {
-                    this.Open(toLoadOrCreate);
-                }
-                else
-                {
-                    Type toCreate = typeof(Window);
-
-                    if (!string.IsNullOrWhiteSpace(options.ViewType))
-                    {
-                        // TODO: We should probably use something like IsAssignableTo instead
-                        toCreate = GetSupportedRootViews().FirstOrDefault(v => v.Name.Equals(options.ViewType)) ?? toCreate;
-                    }
-
-                    this.New(toLoadOrCreate, toCreate, options.Namespace);
-                }
-            }
-            catch (Exception ex)
-            {
-                MessageBox.ErrorQuery(app, "Error Loading Designer", ex.Message, "Ok");
-                return;
-            }
+                this.OpenStartupPath(options);
+                return false;
+            });
         }
 
+        this.RunEditor();
+    }
+
+    private void OpenStartupPath(Options options)
+    {
+        try
+        {
+            var file = new FileInfo(options.Path!);
+            if (file.Exists)
+            {
+                this.Open(file);
+                return;
+            }
+
+            var viewType = GetSupportedRootViews().FirstOrDefault(v => v.Name == options.ViewType) ?? typeof(Window);
+            this.New(file, viewType, options.Namespace);
+        }
+        catch (Exception ex)
+        {
+            MessageBox.ErrorQuery(app, "Error Loading Designer", ex.Message, "Ok");
+        }
+    }
+
+    private void RunEditor()
+    {
         app.Keyboard.KeyDown += (_, k) =>
         {
             if (this.editing || this.viewBeingEdited == null)
@@ -1311,40 +1315,7 @@ public class Editor : Runnable, IErrorReporter
 
     private void Open(FileInfo toOpen)
     {
-        var open = new LoadingDialog(toOpen);
-
-        // since we are opening a new view we should
-        // clear the history
-        OperationManager.Instance.ClearUndoRedo();
-        Design? instance = null;
-        SelectionManager.Instance.Clear();
-
-        Task.Run(() =>
-        {
-            var decompiler = new CodeToView(app, new SourceCodeFile(toOpen));
-            instance = decompiler.CreateInstance();
-        }).ContinueWith(
-            (t, _) =>
-            {
-                // no longer loading
-                app.Invoke(() => app.RequestStop());
-
-                if (t.Exception != null)
-                {
-                    app.Invoke(() =>
-                        ExceptionViewer.ShowException(app, $"Failed to open '{toOpen.Name}'", t.Exception));
-                    return;
-                }
-
-                // if loaded correctly then
-                if (instance != null)
-                {
-                    this.ReplaceViewBeingEdited(instance);
-                }
-            },
-            TaskScheduler.FromCurrentSynchronizationContext());
-
-        app.Run(open, this.ErrorHandler);
+        this.LoadDesign(toOpen, "open", () => new CodeToView(app, new SourceCodeFile(toOpen)).CreateInstance());
     }
 
     private void New()
@@ -1480,41 +1451,63 @@ public class Editor : Runnable, IErrorReporter
             return;
         }
 
-        // since we are creating a new view we should
-        // clear the history
+        this.LoadDesign(toOpen, "create", () => viewToCode.GenerateNewView(toOpen, ns, typeToCreate));
+    }
+
+    private void LoadDesign(FileInfo file, string action, Func<Design> load)
+    {
         OperationManager.Instance.ClearUndoRedo();
-        Design? instance = null;
         SelectionManager.Instance.Clear();
 
-        var open = new LoadingDialog(toOpen);
-
-        // BUG: If this is not awaited, exceptions at any point of it can be thrown at an indeterminate place and time.
-        Task.Run(() =>
+        using var dialog = new LoadingDialog(file);
+        var task = Task.Run(load);
+        var completedInDialog = false;
+        // Stop only this loading dialog, on the application loop, when the worker finishes.
+        var timer = app.AddTimeout(TimeSpan.FromMilliseconds(20), () =>
         {
-            // Create the view files and compile
-            instance = viewToCode.GenerateNewView(toOpen, ns ?? "YourNamespace", typeToCreate);
-        }).ContinueWith(
-            (t, _) =>
+            if (!task.IsCompleted || !ReferenceEquals(app.TopRunnableView, dialog))
             {
-                // no longer loading
-                app.Invoke(() => app.RequestStop());
+                return true;
+            }
 
-                if (t.Exception != null)
+            completedInDialog = true;
+            app.RequestStop();
+            return false;
+        });
+
+        try
+        {
+            app.Run(dialog, this.ErrorHandler);
+        }
+        finally
+        {
+            app.RemoveTimeout(timer);
+        }
+
+        if (!completedInDialog)
+        {
+            // If the user closed the dialog, observe the result without installing it.
+            _ = task.ContinueWith(t =>
+            {
+                if (t.IsCompletedSuccessfully)
                 {
-                    app.Invoke(() =>
-                        ExceptionViewer.ShowException(app, $"Failed to create '{toOpen.Name}'", t.Exception));
-                    return;
+                    t.Result.View.Dispose();
                 }
-
-                // if loaded correctly then
-                if (instance != null)
+                else
                 {
-                    this.ReplaceViewBeingEdited(instance);
+                    _ = t.Exception;
                 }
-            },
-            TaskScheduler.FromCurrentSynchronizationContext());
+            }, TaskScheduler.Default);
+            return;
+        }
 
-        app.Run(open, this.ErrorHandler);
+        if (task.Exception is { } error)
+        {
+            ExceptionViewer.ShowException(app, $"Failed to {action} '{file.Name}'", error);
+            return;
+        }
+
+        this.ReplaceViewBeingEdited(task.GetAwaiter().GetResult());
     }
 
     private void ReplaceViewBeingEdited(Design design)
