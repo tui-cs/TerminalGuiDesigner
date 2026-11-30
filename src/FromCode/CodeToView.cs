@@ -99,8 +99,12 @@ public class CodeToView
         var logger = LogManager.GetCurrentClassLogger();
         logger.Info($"About to compile {this.SourceFile.DesignerFile}");
 
-        var assembly = this.CompileAssembly();
+        return this.CreateInstance(this.CompileAssembly());
+    }
 
+    // View constructors can create state that must stay on the UI thread.
+    internal Design CreateInstance(Assembly assembly)
+    {
         var expectedClassName = this.ClassName;
 
         var instances = assembly.GetTypes().Where(t => t.Name.Equals(expectedClassName)).ToArray();

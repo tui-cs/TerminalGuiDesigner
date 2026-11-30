@@ -1315,7 +1315,7 @@ public class Editor : Runnable, IErrorReporter
 
     private void Open(FileInfo toOpen)
     {
-        this.LoadDesign(toOpen, "open", () => new CodeToView(app, new SourceCodeFile(toOpen)).CreateInstance());
+        this.LoadDesign(toOpen, "open", new SourceCodeFile(toOpen));
     }
 
     private void New()
@@ -1451,16 +1451,31 @@ public class Editor : Runnable, IErrorReporter
             return;
         }
 
-        this.LoadDesign(toOpen, "create", () => viewToCode.GenerateNewView(toOpen, ns, typeToCreate));
+        SourceCodeFile source;
+        try
+        {
+            source = viewToCode.GenerateNewViewFiles(toOpen, ns, typeToCreate);
+        }
+        catch (Exception error)
+        {
+            ExceptionViewer.ShowException(app, $"Failed to create '{toOpen.Name}'", error);
+            return;
+        }
+
+        this.LoadDesign(toOpen, "create", source);
     }
 
-    private void LoadDesign(FileInfo file, string action, Func<Design> load)
+    private void LoadDesign(FileInfo file, string action, SourceCodeFile source)
     {
         OperationManager.Instance.ClearUndoRedo();
         SelectionManager.Instance.Clear();
 
         using var dialog = new LoadingDialog(file);
-        var task = Task.Run(load);
+        var task = Task.Run(() =>
+        {
+            var importer = new CodeToView(app, source);
+            return (Importer: importer, Assembly: importer.CompileAssembly());
+        });
         var completedInDialog = false;
         // Stop only this loading dialog, on the application loop, when the worker finishes.
         var timer = app.AddTimeout(TimeSpan.FromMilliseconds(20), () =>
@@ -1481,33 +1496,29 @@ public class Editor : Runnable, IErrorReporter
         }
         finally
         {
-            app.RemoveTimeout(timer);
+            if (timer != null)
+            {
+                app.RemoveTimeout(timer);
+            }
         }
 
         if (!completedInDialog)
         {
             // If the user closed the dialog, observe the result without installing it.
-            _ = task.ContinueWith(t =>
-            {
-                if (t.IsCompletedSuccessfully)
-                {
-                    t.Result.View.Dispose();
-                }
-                else
-                {
-                    _ = t.Exception;
-                }
-            }, TaskScheduler.Default);
+            _ = task.ContinueWith(t => { _ = t.Exception; },
+                CancellationToken.None, TaskContinuationOptions.OnlyOnFaulted, TaskScheduler.Default);
             return;
         }
 
-        if (task.Exception is { } error)
+        try
+        {
+            var (importer, assembly) = task.GetAwaiter().GetResult();
+            this.ReplaceViewBeingEdited(importer.CreateInstance(assembly));
+        }
+        catch (Exception error)
         {
             ExceptionViewer.ShowException(app, $"Failed to {action} '{file.Name}'", error);
-            return;
         }
-
-        this.ReplaceViewBeingEdited(task.GetAwaiter().GetResult());
     }
 
     private void ReplaceViewBeingEdited(Design design)
