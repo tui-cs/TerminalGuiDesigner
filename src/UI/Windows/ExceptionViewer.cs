@@ -1,6 +1,7 @@
 ﻿using System.Text.RegularExpressions;
 using Terminal.Gui;
 using Terminal.Gui.App;
+using Terminal.Gui.Input;
 using Terminal.Gui.ViewBase;
 using Terminal.Gui.Views;
 
@@ -23,7 +24,7 @@ public class ExceptionViewer
         Logging.Critical(errorText + exception);
         var msg = GetExceptionText(errorText, exception, false);
 
-        var textView = new TextView()
+        var editor = new Terminal.Gui.Editor.Editor()
         {
             Text = msg,
             X = 0,
@@ -31,8 +32,9 @@ public class ExceptionViewer
             Width = Dim.Fill(),
             Height = Dim.Fill() - 2,
             ReadOnly = true,
-            TabKeyAddsTab = false,
         };
+        editor.KeyBindings.Remove(Key.Tab);
+        editor.KeyBindings.Remove(Key.Tab.WithShift);
 
         bool toggleStack = true;
 
@@ -55,8 +57,8 @@ public class ExceptionViewer
         {
             e.Handled = true;
             // flip between stack / no stack
-            textView.Text = GetExceptionText(errorText, exception, toggleStack);
-            textView.SetNeedsDraw();
+            editor.Text = GetExceptionText(errorText, exception, toggleStack);
+            editor.SetNeedsDraw();
             toggleStack = !toggleStack;
         };
 
@@ -69,7 +71,7 @@ public class ExceptionViewer
             Height = Dim.Percent(80),
             Buttons = new[] { btnOk, btnStack }
         };
-        dlg.Add(textView);
+        dlg.Add(editor);
 
         app.Run(dlg);
     }

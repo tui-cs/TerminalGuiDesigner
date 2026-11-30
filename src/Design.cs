@@ -211,10 +211,12 @@ public class Design
             this.RegisterCheckboxDesignTimeChanges(cb);
         }
 
-        if (subView is TextView txt)
+        if (subView is Terminal.Gui.Editor.Editor txt)
         {
             // prevent control from responding to events
             txt.MouseEvent += (s, e) => this.SuppressNativeClickEvents(s, e);
+            txt.KeyBindings.Remove(Key.Tab);
+            txt.KeyBindings.Remove(Key.Tab.WithShift);
         }
 
         if (subView is TextField tf)
@@ -689,13 +691,10 @@ public class Design
                 viewType.GetProperty(nameof(SpinnerView.Style)) ?? throw new Exception($"Could not find expected Property SpinnerView.Style on View of Type '{this.View.GetType()}'"));
         }
 
-        if (this.View is TextView)
+        if (this.View is Terminal.Gui.Editor.Editor)
         {
-            // Do not allow tab at design time so that we don't get stuck in the View (adding more tabs each time!)
-            // But let user edit if they want
-            yield return this.CreateSuppressedProperty(nameof(TextView.TabKeyAddsTab), false);
-            yield return this.CreateProperty(nameof(TextView.EnterKeyAddsLine));
-            yield return this.CreateProperty(nameof(TextView.WordWrap));
+            yield return this.CreateProperty(nameof(Terminal.Gui.Editor.Editor.Multiline));
+            yield return this.CreateProperty(nameof(Terminal.Gui.Editor.Editor.WordWrap));
         }
 
         // Allow changing the FieldName on anything but root where

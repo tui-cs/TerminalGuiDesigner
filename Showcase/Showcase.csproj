@@ -10,6 +10,7 @@
 
   <ItemGroup>
     <PackageReference Include="Terminal.Gui" Version="2.6.1-develop.1" />
+    <PackageReference Include="Terminal.Gui.Editor" Version="2.5.7" />
   </ItemGroup>
 
 </Project>

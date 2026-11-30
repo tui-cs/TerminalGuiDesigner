@@ -163,6 +163,7 @@ public class CodeToView
         var references = new List<MetadataReference>()
         {
             MetadataReference.CreateFromFile(typeof(View).Assembly.Location),
+            MetadataReference.CreateFromFile(typeof(Terminal.Gui.Editor.Editor).Assembly.Location),
             MetadataReference.CreateFromFile(typeof(System.IO.FileSystemInfo).Assembly.Location),
             MetadataReference.CreateFromFile(typeof(System.Linq.Enumerable).Assembly.Location),
             MetadataReference.CreateFromFile(typeof(object).Assembly.Location),

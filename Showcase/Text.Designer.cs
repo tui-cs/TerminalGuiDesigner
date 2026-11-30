@@ -34,7 +34,7 @@ namespace Showcase {
         
         private Terminal.Gui.Views.Window window;
         
-        private Terminal.Gui.Views.TextView textView;
+        private Terminal.Gui.Editor.Editor editor;
         
         private Terminal.Gui.Views.Label lblTextField3;
         
@@ -64,7 +64,7 @@ namespace Showcase {
             this.hexView = new Terminal.Gui.Views.HexView();
             this.lblTextField4 = new Terminal.Gui.Views.Label();
             this.lblTextField3 = new Terminal.Gui.Views.Label();
-            this.textView = new Terminal.Gui.Views.TextView();
+            this.editor = new Terminal.Gui.Editor.Editor();
             this.window = new Terminal.Gui.Views.Window();
             this.textField2 = new Terminal.Gui.Views.TextField();
             this.lblTextField2 = new Terminal.Gui.Views.Label();
@@ -134,22 +134,21 @@ namespace Showcase {
             this.window.ShadowStyle = Terminal.Gui.ViewBase.ShadowStyles.None;
             this.window.Data = "window";
             this.window.TextAlignment = Terminal.Gui.ViewBase.Alignment.Start;
-            this.window.Title = "TextView";
+            this.window.Title = "Editor";
             this.Add(this.window);
-            this.textView.Width = Dim.Fill(0);
-            this.textView.Height = Dim.Fill(0);
-            this.textView.X = 1;
-            this.textView.Y = 1;
-            this.textView.Visible = true;
-            this.textView.CanFocus = true;
-            this.textView.ShadowStyle = null;
-            this.textView.TabKeyAddsTab = false;
-            this.textView.EnterKeyAddsLine = true;
-            this.textView.WordWrap = false;
-            this.textView.Data = "textView";
-            this.textView.Text = "";
-            this.textView.TextAlignment = Terminal.Gui.ViewBase.Alignment.Start;
-            this.window.Add(this.textView);
+            this.editor.Width = Dim.Fill(0);
+            this.editor.Height = Dim.Fill(0);
+            this.editor.X = 1;
+            this.editor.Y = 1;
+            this.editor.Visible = true;
+            this.editor.CanFocus = true;
+            this.editor.ShadowStyle = null;
+            this.editor.Multiline = true;
+            this.editor.WordWrap = false;
+            this.editor.Data = "editor";
+            this.editor.Text = "";
+            this.editor.TextAlignment = Terminal.Gui.ViewBase.Alignment.Start;
+            this.window.Add(this.editor);
             this.lblTextField3.Width = Dim.Auto();
             this.lblTextField3.Height = Dim.Auto();
             this.lblTextField3.X = 48;

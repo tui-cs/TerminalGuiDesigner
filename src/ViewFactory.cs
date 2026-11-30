@@ -129,7 +129,8 @@ public static class ViewFactory
     /// </summary>
     /// <value>An <see cref="IEnumerable{T}" /> of <see cref="Type" />s supported by <see cref="ViewFactory" />.</value>
     public static IEnumerable<Type> SupportedViewTypes { get; } =
-        typeof(View).Assembly.DefinedTypes
+        typeof(View).Assembly.GetTypes()
+                    .Append(typeof(Terminal.Gui.Editor.Editor))
                     .Where(unfilteredType => unfilteredType is
                     {
                         IsInterface: false,
@@ -141,7 +142,9 @@ public static class ViewFactory
                         && filteredType != typeof(AdornmentView))
                     .Except(KnownUnsupportedTypes)
                     // Slider is an alias of Slider<object> so don't offer that
-                    .Where(vt => vt != typeof(LinearRange));
+                    .Where(vt => vt != typeof(LinearRange))
+                    // Existing designs can still load obsolete controls.
+                    .Where(vt => !vt.IsDefined(typeof(ObsoleteAttribute), inherit: false));
 
     private static bool IsSupportedType( this Type t )
     {
@@ -207,7 +210,7 @@ public static class ViewFactory
             case NumericUpDown<float>:
             case NumericUpDown<decimal>:
                 break;
-            case TextView:
+            case Terminal.Gui.Editor.Editor:
                 SetDefaultDimensions(newView, width ?? 10, height ?? 4);
                 break;
             case Line:
@@ -401,7 +404,7 @@ public static class ViewFactory
             { } t when t == typeof(DateEditor) => Create<DateEditor>(),
             { } t when t == typeof(TimeEditor) => Create<TimeEditor>(),
             { } t when t == typeof(Label) => Create<Label>(),
-            { } t when t == typeof(TextView) => Create<TextView>(),
+            { } t when t == typeof(Terminal.Gui.Editor.Editor) => Create<Terminal.Gui.Editor.Editor>(),
             { } t when t == typeof(ColorPicker) => Create<ColorPicker>(),
             { } t when t.IsAssignableTo( typeof( CheckBox ) ) => Create<CheckBox>( ),
             { } t when t.IsAssignableTo( typeof( TableView ) ) => Create<TableView>( ),
