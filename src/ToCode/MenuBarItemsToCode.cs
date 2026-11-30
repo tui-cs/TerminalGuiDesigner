@@ -147,6 +147,9 @@ public class MenuBarItemsToCode : ToCodeBase
         {
             this.AddPropertyAssignment(args, $"this.{fieldName}.{nameof(MenuItem.Key)}",
                 GetKeyCodeExpression(child.Key));
+
+            this.AddPropertyAssignment(args, $"this.{fieldName}.{nameof(MenuBarItem.BindKeyToApplication)}",
+                 new CodePrimitiveExpression(true));
         }
     }
 
