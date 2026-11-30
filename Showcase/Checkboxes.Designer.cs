@@ -24,11 +24,11 @@ namespace Showcase {
     
     public partial class Checkboxes : Terminal.Gui.Views.Runnable {
         
+        private Terminal.Gui.Views.CheckBox checkBox;
+        
         private Terminal.Gui.Views.FrameView frameView;
         
         private Terminal.Gui.Views.OptionSelector optionSelector;
-        
-        private Terminal.Gui.Views.CheckBox checkBox;
         
         private Terminal.Gui.Views.CheckBox checkBox2;
         
@@ -46,9 +46,9 @@ namespace Showcase {
             this.checkBox4 = new Terminal.Gui.Views.CheckBox();
             this.checkBox3 = new Terminal.Gui.Views.CheckBox();
             this.checkBox2 = new Terminal.Gui.Views.CheckBox();
-            this.checkBox = new Terminal.Gui.Views.CheckBox();
             this.optionSelector = new Terminal.Gui.Views.OptionSelector();
             this.frameView = new Terminal.Gui.Views.FrameView();
+            this.checkBox = new Terminal.Gui.Views.CheckBox();
             this.Width = Dim.Fill(0);
             this.Height = Dim.Fill(0);
             this.X = 0;
@@ -57,10 +57,23 @@ namespace Showcase {
             this.CanFocus = true;
             this.ShadowStyle = null;
             this.TextAlignment = Terminal.Gui.ViewBase.Alignment.Start;
+            this.checkBox.Width = Dim.Auto();
+            this.checkBox.Height = Dim.Auto();
+            this.checkBox.X = 11;
+            this.checkBox.Y = 2;
+            this.checkBox.Visible = true;
+            this.checkBox.CanFocus = true;
+            this.checkBox.ShadowStyle = null;
+            this.checkBox.Data = "checkBox";
+            this.checkBox.Text = "Checkbox";
+            this.checkBox.TextAlignment = Terminal.Gui.ViewBase.Alignment.Start;
+            this.checkBox.Value = Terminal.Gui.Views.CheckState.UnChecked;
+            this.checkBox.RadioStyle = false;
+            this.Add(this.checkBox);
             this.frameView.Width = 20;
             this.frameView.Height = 5;
-            this.frameView.X = 37;
-            this.frameView.Y = 1;
+            this.frameView.X = Pos.Left(checkBox) + 40;
+            this.frameView.Y = 2;
             this.frameView.Visible = true;
             this.frameView.Arrangement = Terminal.Gui.ViewBase.ViewArrangement.Fixed;
             this.frameView.CanFocus = true;
@@ -83,22 +96,9 @@ namespace Showcase {
                     "Fish",
                     "Dog"};
             this.frameView.Add(this.optionSelector);
-            this.checkBox.Width = Dim.Auto();
-            this.checkBox.Height = Dim.Auto();
-            this.checkBox.X = 3;
-            this.checkBox.Y = 2;
-            this.checkBox.Visible = true;
-            this.checkBox.CanFocus = true;
-            this.checkBox.ShadowStyle = null;
-            this.checkBox.Data = "checkBox";
-            this.checkBox.Text = "Checkbox";
-            this.checkBox.TextAlignment = Terminal.Gui.ViewBase.Alignment.Start;
-            this.checkBox.Value = Terminal.Gui.Views.CheckState.UnChecked;
-            this.checkBox.RadioStyle = false;
-            this.Add(this.checkBox);
             this.checkBox2.Width = Dim.Auto();
             this.checkBox2.Height = Dim.Auto();
-            this.checkBox2.X = 3;
+            this.checkBox2.X = Pos.Right(checkBox);
             this.checkBox2.Y = 4;
             this.checkBox2.Visible = true;
             this.checkBox2.CanFocus = true;
@@ -111,7 +111,7 @@ namespace Showcase {
             this.Add(this.checkBox2);
             this.checkBox3.Width = Dim.Auto();
             this.checkBox3.Height = Dim.Auto();
-            this.checkBox3.X = 3;
+            this.checkBox3.X = Pos.Right(checkBox) + 5;
             this.checkBox3.Y = 6;
             this.checkBox3.Visible = true;
             this.checkBox3.CanFocus = true;
@@ -124,7 +124,7 @@ namespace Showcase {
             this.Add(this.checkBox3);
             this.checkBox4.Width = Dim.Auto();
             this.checkBox4.Height = Dim.Auto();
-            this.checkBox4.X = 3;
+            this.checkBox4.X = Pos.Left(checkBox) - 5;
             this.checkBox4.Y = 8;
             this.checkBox4.Visible = true;
             this.checkBox4.CanFocus = true;

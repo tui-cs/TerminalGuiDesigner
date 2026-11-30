@@ -68,7 +68,7 @@ namespace Showcase {
             this.Add(this.colorPicker);
             this.colorPicker16.Width = Dim.Auto();
             this.colorPicker16.Height = Dim.Auto();
-            this.colorPicker16.X = 76;
+            this.colorPicker16.X = 86;
             this.colorPicker16.Y = 3;
             this.colorPicker16.Visible = true;
             this.colorPicker16.CanFocus = true;
@@ -90,8 +90,8 @@ namespace Showcase {
             this.Add(this.label);
             this.label2.Width = Dim.Auto();
             this.label2.Height = Dim.Auto();
-            this.label2.X = 83;
-            this.label2.Y = 8;
+            this.label2.X = 89;
+            this.label2.Y = 9;
             this.label2.Visible = true;
             this.label2.CanFocus = false;
             this.label2.ShadowStyle = null;
@@ -101,7 +101,7 @@ namespace Showcase {
             this.Add(this.label2);
             this.colorPicker2.Width = 47;
             this.colorPicker2.Height = Dim.Auto();
-            this.colorPicker2.X = 16;
+            this.colorPicker2.X = 5;
             this.colorPicker2.Y = 12;
             this.colorPicker2.Visible = true;
             this.colorPicker2.CanFocus = true;
@@ -116,7 +116,7 @@ namespace Showcase {
             this.Add(this.colorPicker2);
             this.label3.Width = Dim.Auto();
             this.label3.Height = Dim.Auto();
-            this.label3.X = 31;
+            this.label3.X = 30;
             this.label3.Y = 18;
             this.label3.Visible = true;
             this.label3.CanFocus = false;
