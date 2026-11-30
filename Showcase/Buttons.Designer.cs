@@ -59,8 +59,8 @@ namespace Showcase {
             this.TextAlignment = Terminal.Gui.ViewBase.Alignment.Start;
             this.button.Width = Dim.Auto();
             this.button.Height = Dim.Auto();
-            this.button.X = 49;
-            this.button.Y = 1;
+            this.button.X = 53;
+            this.button.Y = 0;
             this.button.Visible = true;
             this.button.CanFocus = true;
             this.button.ShadowStyle = Terminal.Gui.ViewBase.ShadowStyles.Opaque;
@@ -71,7 +71,7 @@ namespace Showcase {
             this.Add(this.button);
             this.button2.Width = Dim.Auto();
             this.button2.Height = Dim.Auto();
-            this.button2.X = 82;
+            this.button2.X = 46;
             this.button2.Y = 2;
             this.button2.Visible = true;
             this.button2.CanFocus = true;
@@ -83,8 +83,8 @@ namespace Showcase {
             this.Add(this.button2);
             this.button3.Width = Dim.Auto();
             this.button3.Height = Dim.Auto();
-            this.button3.X = Pos.Left(button);
-            this.button3.Y = Pos.Bottom(button);
+            this.button3.X = 49;
+            this.button3.Y = 4;
             this.button3.Visible = true;
             this.button3.CanFocus = true;
             this.button3.ShadowStyle = Terminal.Gui.ViewBase.ShadowStyles.Opaque;
@@ -95,7 +95,7 @@ namespace Showcase {
             this.Add(this.button3);
             this.button5.Width = Dim.Auto();
             this.button5.Height = Dim.Auto();
-            this.button5.X = 105;
+            this.button5.X = 42;
             this.button5.Y = 8;
             this.button5.Visible = true;
             this.button5.CanFocus = true;
@@ -107,8 +107,8 @@ namespace Showcase {
             this.Add(this.button5);
             this.btn4.Width = 23;
             this.btn4.Height = Dim.Auto();
-            this.btn4.X = 8;
-            this.btn4.Y = 10;
+            this.btn4.X = 47;
+            this.btn4.Y = 11;
             this.btn4.Visible = true;
             this.btn4.CanFocus = true;
             this.btn4.ShadowStyle = Terminal.Gui.ViewBase.ShadowStyles.Opaque;
@@ -119,7 +119,7 @@ namespace Showcase {
             this.Add(this.btn4);
             this.label.Width = Dim.Fill(1);
             this.label.Height = Dim.Auto();
-            this.label.X = 82;
+            this.label.X = 1;
             this.label.Y = 14;
             this.label.Visible = true;
             this.label.CanFocus = false;
