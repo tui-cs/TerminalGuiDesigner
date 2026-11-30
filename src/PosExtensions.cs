@@ -16,13 +16,13 @@ public static class PosExtensions
     private const bool TreatNullPosAs0 = true;
 
     /// <summary>
-    /// Returns true if <paramref name="p"/> is an absolute fixed position.
+    /// Returns true if <paramref name="p"/> is an absolute fixed position or is treated as zero.
     /// </summary>
     /// <param name="p"><see cref="Pos"/> to classify.</param>
     /// <returns>True if <paramref name="p"/> is absolute.</returns>
     public static bool IsAbsolute(this Pos? p)
     {
-        return p is PosAbsolute;
+        return p is PosAbsolute || (p is null && TreatNullPosAs0);
     }
 
     /// <inheritdoc cref="IsAbsolute(Pos)"/>
@@ -109,10 +109,6 @@ public static class PosExtensions
     // BUG: This should not return true on null, because 0 is an absolute Pos
     public static bool IsAnchorEnd(this Pos? p)
     {
-        if (p == null)
-        {
-            return TreatNullPosAs0;
-        }
         return p is PosAnchorEnd;
     }
 
@@ -123,17 +119,9 @@ public static class PosExtensions
     /// <returns></returns>
     public static bool IsAnchorEnd(this Pos? p, out int margin)
     {
-        if (p.IsAnchorEnd())
+        if (p is PosAnchorEnd anchorEnd)
         {
-            if (p == null)
-            {
-                margin = 0;
-                return TreatNullPosAs0;
-            }
-
-            var pae = (PosAnchorEnd)p;
-
-            margin = pae.Offset;
+            margin = anchorEnd.Offset;
             return true;
         }
 
@@ -165,15 +153,6 @@ public static class PosExtensions
     {
         relativeTo = null;
         side = default;
-
-        // Terminal.Gui will often use Pos.Combine with RHS of 0 instead of just PosView alone
-        if (p.IsCombine(out var left, out var right, out _))
-        {
-            if (right.IsAbsolute(out var n) && n == 0)
-            {
-                return IsRelative(left, knownDesigns, out relativeTo, out side);
-            }
-        }
 
         if (p.IsRelative(out var posView))
         {
@@ -248,7 +227,7 @@ public static class PosExtensions
             return true;
         }
 
-        if (p.IsRelative(knownDesigns, out relativeTo, out side))
+        if (!p.IsCombine(out _, out _, out _) && p.IsRelative(knownDesigns, out relativeTo, out side))
         {
             type = PosType.Relative;
             return true;
@@ -337,8 +316,6 @@ public static class PosExtensions
     /// <param name="offset">The offset if any to use e.g. if you want:
     /// <code>Pos.Left(myView) + 5</code></param>
     /// <returns>The resulting <see cref="Pos"/> of the invoked method (e.g. <see cref="Pos.Right(View)"/>.</returns>
-    // BUG: This returns absolute positions when offsets are non-zero
-    // It's a Terminal.Gui issue, but we can probably work around it.
     public static Pos CreatePosRelative(this Design relativeTo, Side side, int offset = 0)
     {
         return side switch
@@ -353,10 +330,10 @@ public static class PosExtensions
 
     private static bool IsRelative(this Pos? p, [NotNullWhen(true)]out PosView? posView)
     {
-        // Terminal.Gui will often use Pos.Combine with RHS of 0 instead of just PosView alone
+        // A view-relative position remains relative when an absolute offset is applied.
         if (p != null && p.IsCombine(out var left, out var right, out _))
         {
-            if (right.IsAbsolute(out int n) && n == 0)
+            if (right.IsAbsolute())
             {
                 return left.IsRelative(out posView);
             }
