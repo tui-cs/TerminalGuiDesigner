@@ -8,8 +8,6 @@
 //  </auto-generated>
 // -----------------------------------------------------------------------------
 namespace Showcase {
-    using Terminal.Gui;
-    using Terminal.Gui.ViewBase;
     using Terminal.Gui.Views;
 
     public partial class Menus {
@@ -17,9 +15,9 @@ namespace Showcase {
         public Menus() {
             InitializeComponent();
 
-            foreach(var s in SubViews)
+            foreach (var heading in menuBar.SubViews.OfType<MenuBarItem>())
             {
-                RegisterHandler(s);
+                RegisterHandlers(heading.PopoverMenu?.Root, "");
             }
 
             exitMenuItem.Action += ()=>
@@ -27,40 +25,24 @@ namespace Showcase {
                 App.RequestStop();
             };
         }
-        private void RegisterHandler(View v)
+        private void RegisterHandlers(Menu? menu, string prefix)
         {
-            foreach(var sub in v.SubViews)
+            if (menu == null)
             {
-                RegisterHandler(sub);
+                return;
             }
 
-            if(v is MenuBar b)
+            foreach (var item in menu.SubViews.OfType<MenuItem>())
             {
-                foreach(var m in b.GetMenuItemsOfAllSubMenus())
+                var path = prefix + item.Title;
+                if (item.SubMenu is { } submenu)
                 {
-                    RegisterHandler(m);
+                    RegisterHandlers(submenu, path + "->");
                 }
-            }
-
-            if (v is MenuBarItem mbi)
-            {
-                
-                foreach (var m in mbi.PopoverMenu?.GetSubViews() ?? [])
+                else
                 {
-                    RegisterHandler(m);
+                    item.Action = () => lblActionedMenu.Text = "Actioned Menu: " + path;
                 }
-            }
-
-            if (v.GetType() == typeof(MenuItem))
-            {
-                MenuItem sc = (MenuItem)v;
-                if(v.Title is string title)
-                {
-                    sc.Action = () =>
-                    {
-                        lblActionedMenu.Text = "Actioned Menu: " + title;
-                    };
-                }                
             }
         }
     }
