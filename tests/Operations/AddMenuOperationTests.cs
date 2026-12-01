@@ -1,10 +1,33 @@
-using Terminal.Gui.ViewBase;
 using TerminalGuiDesigner.Operations.MenuOperations;
 
 namespace UnitTests.Operations;
 
 internal class AddMenuOperationTests : Tests
 {
+    [Test]
+    public void ClickingDesignMenuHeadingShowsPlaceholder()
+    {
+        var root = Get10By10View();
+        using View rootView = root.View;
+        var bar = ViewFactory.Create<MenuBar>();
+        Assert.That(new AddViewOperation(App, bar, root, "menuBar").Do(), Is.True);
+        App.TopRunnableView?.LayoutSubViews();
+
+        var heading = bar.SubViews.OfType<MenuBarItem>().Single();
+        var frame = heading.FrameToScreen();
+        var point = new Point(frame.X + 1, frame.Y);
+        Assert.That(frame.Width, Is.GreaterThan(1));
+        foreach (var flags in new[] { MouseFlags.LeftButtonPressed, MouseFlags.LeftButtonReleased, MouseFlags.LeftButtonClicked })
+        {
+            App.Mouse.RaiseMouseEvent(new Mouse { Position = point, Flags = flags });
+        }
+
+        Assert.That(heading.PopoverMenuOpen, Is.True);
+        var placeholder = heading.GetMenuItems(out _).Single();
+        Assert.That(placeholder.Title, Is.EqualTo("Edit Me"));
+        Assert.That(placeholder.Visible, Is.True);
+    }
+
     [Test]
     public void TestAddMenu_InvalidViewType()
     {
