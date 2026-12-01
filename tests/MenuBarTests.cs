@@ -11,6 +11,38 @@ namespace UnitTests;
 [Category( "UI" )]
 internal class MenuBarTests : Tests
 {
+    [TestCase(5, 0, false)]
+    [TestCase(5, 2, false)]
+    [TestCase(5, 2, true)]
+    [TestCase(1, 0, false)]
+    public void DeletingNestedMenuItemKeepsFocusNearby(int count, int index, bool backspace)
+    {
+        var root = Get10By10View();
+        using View rootView = root.View;
+        var bar = ViewFactory.Create<MenuBar>();
+        var heading = bar.SubViews.OfType<MenuBarItem>().Single();
+        var items = Enumerable.Range(0, count).Select(i => new MenuItem { Title = $"Item {i}" }).ToArray();
+        var branch = new MenuItem { Title = "Branch", SubMenu = new Menu(items) };
+        heading.PopoverMenu = new PopoverMenu([new MenuItem { Title = "Unrelated" }, branch]);
+        Assert.That(new AddViewOperation(App, bar, root, "menuBar").Do(), Is.True);
+        App.TopRunnableView?.LayoutSubViews();
+
+        var deleted = items[index];
+        if (backspace)
+            deleted.Title = string.Empty;
+        Assert.That(deleted.OpenAndSelect(), Is.True);
+        Assert.That(MenuTracker.GetFocusedMenuItemIfAny(App), Is.SameAs(deleted));
+
+        var keyboard = new KeyboardManager(App, new KeyMap());
+        var key = backspace ? Key.Backspace : Key.DeleteChar;
+        var handled = keyboard.HandleKey(deleted, key);
+
+        Assert.That(branch.GetMenuItems(out _), Does.Not.Contain(deleted));
+        var expected = count == 1 ? branch : items[index == 0 ? 1 : index - 1];
+        Assert.That(MenuTracker.GetFocusedMenuItemIfAny(App), Is.SameAs(expected));
+        Assert.That(handled, Is.True, "Delete must not also navigate the menu");
+    }
+
     [Test]
     [TestOf( typeof( RemoveMenuItemOperation ) )]
     public void DeletingLastMenuItem_ShouldRemoveWholeBar( )
