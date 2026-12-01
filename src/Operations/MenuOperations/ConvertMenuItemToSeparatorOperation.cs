@@ -1,4 +1,3 @@
-using Terminal.Gui;
 using Terminal.Gui.App;
 using Terminal.Gui.Views;
 
@@ -13,19 +12,19 @@ namespace TerminalGuiDesigner.Operations.MenuOperations;
 /// and on load those Line views are converted back to sentinel MenuItems.
 /// </para>
 /// </summary>
-public class ConvertMenuItemToSeperatorOperation : MenuItemOperation
+public class ConvertMenuItemToSeparatorOperation : MenuItemOperation
 {
     private string? originalTitle;
 
     /// <summary>
-    /// Initializes a new instance of the <see cref="ConvertMenuItemToSeperatorOperation"/> class.
+    /// Initializes a new instance of the <see cref="ConvertMenuItemToSeparatorOperation"/> class.
     /// </summary>
     /// <param name="app">The application instance.</param>
     /// <param name="toConvert">A <see cref="MenuItem"/> to convert into a separator.</param>
-    public ConvertMenuItemToSeperatorOperation(IApplication app, MenuItem toConvert)
+    public ConvertMenuItemToSeparatorOperation(IApplication app, MenuItem toConvert)
         : base(app, toConvert)
     {
-        if (toConvert.Title?.ToString() == MenuBarExtensions.SeparatorTitle)
+        if (toConvert.Title == MenuBarExtensions.SeparatorTitle)
         {
             IsImpossible = true;
         }
@@ -57,7 +56,7 @@ public class ConvertMenuItemToSeperatorOperation : MenuItemOperation
             return false;
         }
 
-        this.originalTitle = this.OperateOn.Title?.ToString();
+        this.originalTitle = this.OperateOn.Title;
         this.OperateOn.Title = MenuBarExtensions.SeparatorTitle;
         this.Bar?.SetNeedsDraw();
         return true;

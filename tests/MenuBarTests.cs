@@ -11,6 +11,35 @@ namespace UnitTests;
 [Category( "UI" )]
 internal class MenuBarTests : Tests
 {
+    [Test]
+    public void TypedSeparatorCanBeDeletedAndRestored()
+    {
+        var root = Get10By10View();
+        using View rootView = root.View;
+        var bar = ViewFactory.Create<MenuBar>();
+        var heading = bar.SubViews.OfType<MenuBarItem>().Single();
+        var item = new MenuItem { Title = string.Empty };
+        heading.PopoverMenu = new PopoverMenu([new MenuItem { Title = "Before" }, item]);
+        Assert.That(new AddViewOperation(App, bar, root, "menuBar").Do(), Is.True);
+        App.TopRunnableView?.LayoutSubViews();
+        Assert.That(item.OpenAndSelect(true), Is.True);
+
+        var keyboard = new KeyboardManager(App, new KeyMap());
+        for (int i = 0; i < 3; i++)
+        {
+            Assert.That(Key.TryParse("-", out var dash), Is.True);
+            Assert.That(keyboard.HandleKey(item, dash), Is.True);
+        }
+
+        Assert.That(item.Title, Is.EqualTo("---"));
+        Assert.That(item.OpenAndSelect(), Is.True);
+        Assert.That(keyboard.HandleKey(item, Key.DeleteChar), Is.True);
+        Assert.That(heading.GetMenuItems(out _), Does.Not.Contain(item));
+        OperationManager.Instance.Undo();
+        Assert.That(heading.GetChildMenu(out _)!.SubViews.Last(), Is.SameAs(item));
+        Assert.That(item.Title, Is.EqualTo("---"));
+    }
+
     [TestCase(5, 0, false)]
     [TestCase(5, 2, false)]
     [TestCase(5, 2, true)]
