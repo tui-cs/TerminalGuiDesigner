@@ -54,6 +54,25 @@ public class RemoveMenuItemOperation : MenuItemOperation
     /// level menu (e.g. File).</remarks>
     public bool PrunedTopLevelMenu => this.prunedEmptyTopLevelMenus != null && this.prunedEmptyTopLevelMenus.Any();
 
+    internal void SelectAfterRemoval()
+    {
+        if (this.Parent == null)
+        {
+            return;
+        }
+
+        var siblings = this.Parent.GetMenuItems(out _);
+        if (siblings.Count > 0)
+        {
+            siblings[Math.Clamp(this.removedAtIdx - 1, 0, siblings.Count - 1)].OpenAndSelect(true);
+        }
+        else if (this.Parent is not MenuBarItem)
+        {
+            this.Parent.SubMenu?.HideMenu();
+            _ = this.Parent.OpenAndSelect();
+        }
+    }
+
     /// <inheritdoc/>
     protected override void RedoImpl()
     {

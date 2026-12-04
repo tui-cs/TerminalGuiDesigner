@@ -496,7 +496,8 @@ internal class MouseManagerTests : Tests
         {
             Position = new Point(
                 startDragX + deltaX,
-                startDragY + deltaY)
+                startDragY + deltaY),
+            Flags = MouseFlags.LeftButtonReleased
         };
         mgr.HandleMouse( releaseMouseButton1AtNewCoordinates, d );
 
@@ -512,44 +513,26 @@ internal class MouseManagerTests : Tests
         // Now check that undo state was properly tracked.
         // TODO: This should condense down after the bugs are fixed.
         // Verbose for now for easier debugging.
-        switch ( deltaX, deltaY )
+        bool moved = deltaX != 0 || deltaY != 0;
+        Assert.That( OperationManager.Instance.UndoStackSize, Is.EqualTo( moved ? 1 : 0 ) );
+
+        OperationManager.Instance.Undo();
+        Assert.Multiple( () =>
         {
-            case (-1, 0): // Left only by exactly 1
-                Assert.That( OperationManager.Instance.UndoStackSize, Is.EqualTo( 1 ) );
-                break;
-            case (< -1, 0): // Left only by more than 1
-                Assert.Warn( "Bug in handling of drag events. Moving left by more than 1 moves the view but does not push to undo stack" );
-                Assert.That( OperationManager.Instance.UndoStackSize, Is.Zero );
-                break;
-            case (0, -1): // Up only by exactly 1
-                Assert.Warn( "Bug in handling of drag events. Moving up by exactly 1 moves the view but does not push to undo stack" );
-                Assert.That( OperationManager.Instance.UndoStackSize, Is.Zero );
-                break;
-            case (0, < -1): // Up only by more than 1
-                Assert.That( OperationManager.Instance.UndoStackSize, Is.Zero );
-                break;
-            case (< 0, < 0): // Up and left
-                Assert.Warn( "Bug in handling of drag events. Moving up and left to outside bounds moves the view but does not push to undo stack" );
-                // TODO: Fix this after bug is fixed.
-                Assert.That( OperationManager.Instance.UndoStackSize, Is.Zero );
-                break;
-            case (0, 0): // Not actually moved
-                Assert.Warn( "Bug in handling of drag events. 0-pixel move still gets pushed onto the undo stack." );
-                // TODO: Fix this after bug is fixed.
-                // Assert.That( OperationManager.Instance.UndoStackSize, Is.Zero );
-                // The undo stack should be empty, as this was not actually a move.
-                Assert.That( OperationManager.Instance.UndoStackSize, Is.EqualTo( 1 ) );
-                break;
-            case (> 0, 0): // Right only
-                Assert.That( OperationManager.Instance.UndoStackSize, Is.EqualTo( 1 ) );
-                break;
-            case (0, > 0): // Down only
-                Assert.That( OperationManager.Instance.UndoStackSize, Is.EqualTo( 1 ) );
-                break;
-            case (> 0, > 0): // Down and right
-                Assert.That( OperationManager.Instance.UndoStackSize, Is.EqualTo( 1 ) );
-                break;
-        }
+            Assert.That( view.X, Is.EqualTo( (Pos)initialViewXPos ) );
+            Assert.That( view.Y, Is.EqualTo( (Pos)initialViewYPos ) );
+            Assert.That( OperationManager.Instance.UndoStackSize, Is.Zero );
+            Assert.That( OperationManager.Instance.RedoStackSize, Is.EqualTo( moved ? 1 : 0 ) );
+        } );
+
+        OperationManager.Instance.Redo();
+        Assert.Multiple( () =>
+        {
+            Assert.That( view.X, Is.EqualTo( (Pos)( initialViewXPos + deltaX ) ) );
+            Assert.That( view.Y, Is.EqualTo( (Pos)( initialViewYPos + deltaY ) ) );
+            Assert.That( OperationManager.Instance.UndoStackSize, Is.EqualTo( moved ? 1 : 0 ) );
+            Assert.That( OperationManager.Instance.RedoStackSize, Is.Zero );
+        } );
     }
 
     private static IEnumerable<TestCaseData> DragResizeView_CannotResize_DimFill_Types( )

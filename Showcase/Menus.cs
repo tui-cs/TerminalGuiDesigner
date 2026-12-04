@@ -8,13 +8,42 @@
 //  </auto-generated>
 // -----------------------------------------------------------------------------
 namespace Showcase {
-    using Terminal.Gui;
-    
-    
+    using Terminal.Gui.Views;
+
     public partial class Menus {
         
         public Menus() {
             InitializeComponent();
+
+            foreach (var heading in menuBar.SubViews.OfType<MenuBarItem>())
+            {
+                RegisterHandlers(heading.PopoverMenu?.Root, "");
+            }
+
+            exitMenuItem.Action += ()=>
+            {
+                App.RequestStop();
+            };
+        }
+        private void RegisterHandlers(Menu? menu, string prefix)
+        {
+            if (menu == null)
+            {
+                return;
+            }
+
+            foreach (var item in menu.SubViews.OfType<MenuItem>())
+            {
+                var path = prefix + item.Title;
+                if (item.SubMenu is { } submenu)
+                {
+                    RegisterHandlers(submenu, path + "->");
+                }
+                else
+                {
+                    item.Action = () => lblActionedMenu.Text = "Actioned Menu: " + path;
+                }
+            }
         }
     }
 }

@@ -382,6 +382,12 @@ public static class ViewExtensions
     }
     private static void RecursivelyIgnoreAllNonDesignableSubviews(View view, List<View> alsoIgnore)
     {
+        // Menu headings and their internal views need native mouse input to open dropdowns.
+        if (view is MenuBar)
+        {
+            return;
+        }
+
         foreach (var sub in view.SubViews)
         {
             // If Data is string then it is likely a View that is going to

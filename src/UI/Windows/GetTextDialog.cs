@@ -15,7 +15,7 @@ internal class GetTextDialog
     private readonly DialogArgs args;
     private readonly string? initialValue;
     private readonly Window win;
-    private readonly TextView textView;
+    private readonly Terminal.Gui.Editor.Editor editor;
     private bool okClicked = false;
     private static CheckState lastKnownEnableNewlines = CheckState.UnChecked;
     private bool? multiLineChecked;
@@ -49,19 +49,21 @@ internal class GetTextDialog
 
         this.win.Add(entryLabel);
 
-        this.textView = new TextView()
+        this.editor = new Terminal.Gui.Editor.Editor()
         {
             X = 1,
             Y = Pos.Bottom(entryLabel),
             Height = Dim.Fill(2),
             Width = Dim.Fill(2),
             Text = this.initialValue ?? string.Empty,
-            TabKeyAddsTab = false,
+            Multiline = args.MultiLine,
         };
-        this.textView.KeyDown += this.TextViewKeyPress;
+        this.editor.KeyBindings.Remove(Key.Tab);
+        this.editor.KeyBindings.Remove(Key.Tab.WithShift);
+        this.editor.KeyDown += this.EditorKeyPress;
 
 
-        this.win.Add(this.textView);
+        this.win.Add(this.editor);
 
         if (args.MultiLine)
         {
@@ -74,17 +76,17 @@ internal class GetTextDialog
         }
 
         // No longer supported? 
-        // this.textView.CursorPosition = new(0, 0);
+        // this.editor.CursorPosition = new(0, 0);
 
         // make it easier for user to replace this text with something else
         // by directly selecting it all so next keypress replaces text
-        this.textView.SelectAll();
+        this.editor.SelectAll();
 
         var btnOk = new Button()
         {
             Text = "Ok",
             X = 0,
-            Y = Pos.Bottom(this.textView),
+            Y = Pos.Bottom(this.editor),
             IsDefault = !this.args.MultiLine,
         };
         btnOk.Accepting += (s, e) =>
@@ -97,7 +99,7 @@ internal class GetTextDialog
         {
             Text = "Cancel",
             X = Pos.Right(btnOk),
-            Y = Pos.Bottom(this.textView),
+            Y = Pos.Bottom(this.editor),
             IsDefault = false,
         };
         btnCancel.Accepting += (s, e) =>
@@ -111,12 +113,12 @@ internal class GetTextDialog
         {
             Text = "Clear",
             X = Pos.Right(btnCancel),
-            Y = Pos.Bottom(this.textView),
+            Y = Pos.Bottom(this.editor),
         };
         btnClear.Accepting += (s, e) =>
         {
             e.Handled = true;
-            this.textView.Text = string.Empty;
+            this.editor.Text = string.Empty;
         };
 
         this.win.Add(btnOk);
@@ -162,7 +164,7 @@ internal class GetTextDialog
     private void SetEnableNewlines(CheckState newValue)
     {
         lastKnownEnableNewlines = newValue;
-        multiLineChecked = textView.EnterKeyAddsLine = newValue == CheckState.Checked;
+        multiLineChecked = editor.Multiline = newValue == CheckState.Checked;
     }
 
     public string? ResultText { get; set; }
@@ -177,11 +179,11 @@ internal class GetTextDialog
     private void Accept()
     {
         this.okClicked = true;
-        this.ResultText = this.textView.Text.ToString();
+        this.ResultText = this.editor.Text.ToString();
         app.RequestStop();
     }
 
-    private void TextViewKeyPress(object? sender, Key key)
+    private void EditorKeyPress(object? sender, Key key)
     {
         if (key == Key.Enter && !IsMultiLine())
         {

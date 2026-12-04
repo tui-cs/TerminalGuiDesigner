@@ -195,34 +195,38 @@ public class Editor : Runnable, IErrorReporter
     {
         if (!string.IsNullOrWhiteSpace(options.Path))
         {
-            try
+            app.AddTimeout(TimeSpan.Zero, () =>
             {
-                var toLoadOrCreate = new FileInfo(options.Path);
-
-                if (toLoadOrCreate.Exists)
-                {
-                    this.Open(toLoadOrCreate);
-                }
-                else
-                {
-                    Type toCreate = typeof(Window);
-
-                    if (!string.IsNullOrWhiteSpace(options.ViewType))
-                    {
-                        // TODO: We should probably use something like IsAssignableTo instead
-                        toCreate = GetSupportedRootViews().FirstOrDefault(v => v.Name.Equals(options.ViewType)) ?? toCreate;
-                    }
-
-                    this.New(toLoadOrCreate, toCreate, options.Namespace);
-                }
-            }
-            catch (Exception ex)
-            {
-                MessageBox.ErrorQuery(app, "Error Loading Designer", ex.Message, "Ok");
-                return;
-            }
+                this.OpenStartupPath(options);
+                return false;
+            });
         }
 
+        this.RunEditor();
+    }
+
+    private void OpenStartupPath(Options options)
+    {
+        try
+        {
+            var file = new FileInfo(options.Path!);
+            if (file.Exists)
+            {
+                this.Open(file);
+                return;
+            }
+
+            var viewType = GetSupportedRootViews().FirstOrDefault(v => v.Name == options.ViewType) ?? typeof(Window);
+            this.New(file, viewType, options.Namespace);
+        }
+        catch (Exception ex)
+        {
+            MessageBox.ErrorQuery(app, "Error Loading Designer", ex.Message, "Ok");
+        }
+    }
+
+    private void RunEditor()
+    {
         app.Keyboard.KeyDown += (_, k) =>
         {
             if (this.editing || this.viewBeingEdited == null)
@@ -406,7 +410,7 @@ public class Editor : Runnable, IErrorReporter
         artText = artText.Replace("\r\n", "\n");
 
         // The version information line
-        string versionLine = $"(Alpha - {informationalVersion} )";
+        string versionLine = $"( {informationalVersion} )";
         string logLine = "Logs - " + _logDirectory;
 
         // Split the ASCII art into lines
@@ -827,9 +831,9 @@ public class Editor : Runnable, IErrorReporter
 
         var rootCommands = new ObservableCollection<string>
         {
-            $"{this.keyMap.ShowHelp} - Show Help",
             $"{this.keyMap.New} - New Window/Class",
             $"{this.keyMap.Open} - Open a .Designer.cs file",
+            $"{this.keyMap.ShowHelp} - Show Help",
             $"Keybindings",
         };
 
@@ -868,13 +872,13 @@ public class Editor : Runnable, IErrorReporter
                 switch (this.rootCommandsListView.SelectedItem)
                 {
                     case 0:
-                        this.ShowHelp();
-                        break;
-                    case 1:
                         this.New();
                         break;
-                    case 2:
+                    case 1:
                         this.Open();
+                        break;
+                    case 2:
+                        this.ShowHelp();
                         break;
                     case 3:
                         this.ChangeKeybindings();
@@ -1311,40 +1315,7 @@ public class Editor : Runnable, IErrorReporter
 
     private void Open(FileInfo toOpen)
     {
-        var open = new LoadingDialog(toOpen);
-
-        // since we are opening a new view we should
-        // clear the history
-        OperationManager.Instance.ClearUndoRedo();
-        Design? instance = null;
-        SelectionManager.Instance.Clear();
-
-        Task.Run(() =>
-        {
-            var decompiler = new CodeToView(app, new SourceCodeFile(toOpen));
-            instance = decompiler.CreateInstance();
-        }).ContinueWith(
-            (t, _) =>
-            {
-                // no longer loading
-                app.Invoke(() => app.RequestStop());
-
-                if (t.Exception != null)
-                {
-                    app.Invoke(() =>
-                        ExceptionViewer.ShowException(app, $"Failed to open '{toOpen.Name}'", t.Exception));
-                    return;
-                }
-
-                // if loaded correctly then
-                if (instance != null)
-                {
-                    this.ReplaceViewBeingEdited(instance);
-                }
-            },
-            TaskScheduler.FromCurrentSynchronizationContext());
-
-        app.Run(open, this.ErrorHandler);
+        this.LoadDesign(toOpen, "open", new SourceCodeFile(toOpen));
     }
 
     private void New()
@@ -1480,41 +1451,74 @@ public class Editor : Runnable, IErrorReporter
             return;
         }
 
-        // since we are creating a new view we should
-        // clear the history
+        SourceCodeFile source;
+        try
+        {
+            source = viewToCode.GenerateNewViewFiles(toOpen, ns, typeToCreate);
+        }
+        catch (Exception error)
+        {
+            ExceptionViewer.ShowException(app, $"Failed to create '{toOpen.Name}'", error);
+            return;
+        }
+
+        this.LoadDesign(toOpen, "create", source);
+    }
+
+    private void LoadDesign(FileInfo file, string action, SourceCodeFile source)
+    {
         OperationManager.Instance.ClearUndoRedo();
-        Design? instance = null;
         SelectionManager.Instance.Clear();
 
-        var open = new LoadingDialog(toOpen);
-
-        // BUG: If this is not awaited, exceptions at any point of it can be thrown at an indeterminate place and time.
-        Task.Run(() =>
+        using var dialog = new LoadingDialog(file);
+        var task = Task.Run(() =>
         {
-            // Create the view files and compile
-            instance = viewToCode.GenerateNewView(toOpen, ns ?? "YourNamespace", typeToCreate);
-        }).ContinueWith(
-            (t, _) =>
+            var importer = new CodeToView(app, source);
+            return (Importer: importer, Assembly: importer.CompileAssembly());
+        });
+        var completedInDialog = false;
+        // Stop only this loading dialog, on the application loop, when the worker finishes.
+        var timer = app.AddTimeout(TimeSpan.FromMilliseconds(20), () =>
+        {
+            if (!task.IsCompleted || !ReferenceEquals(app.TopRunnableView, dialog))
             {
-                // no longer loading
-                app.Invoke(() => app.RequestStop());
+                return true;
+            }
 
-                if (t.Exception != null)
-                {
-                    app.Invoke(() =>
-                        ExceptionViewer.ShowException(app, $"Failed to create '{toOpen.Name}'", t.Exception));
-                    return;
-                }
+            completedInDialog = true;
+            app.RequestStop();
+            return false;
+        });
 
-                // if loaded correctly then
-                if (instance != null)
-                {
-                    this.ReplaceViewBeingEdited(instance);
-                }
-            },
-            TaskScheduler.FromCurrentSynchronizationContext());
+        try
+        {
+            app.Run(dialog, this.ErrorHandler);
+        }
+        finally
+        {
+            if (timer != null)
+            {
+                app.RemoveTimeout(timer);
+            }
+        }
 
-        app.Run(open, this.ErrorHandler);
+        if (!completedInDialog)
+        {
+            // If the user closed the dialog, observe the result without installing it.
+            _ = task.ContinueWith(t => { _ = t.Exception; },
+                CancellationToken.None, TaskContinuationOptions.OnlyOnFaulted, TaskScheduler.Default);
+            return;
+        }
+
+        try
+        {
+            var (importer, assembly) = task.GetAwaiter().GetResult();
+            this.ReplaceViewBeingEdited(importer.CreateInstance(assembly));
+        }
+        catch (Exception error)
+        {
+            ExceptionViewer.ShowException(app, $"Failed to {action} '{file.Name}'", error);
+        }
     }
 
     private void ReplaceViewBeingEdited(Design design)

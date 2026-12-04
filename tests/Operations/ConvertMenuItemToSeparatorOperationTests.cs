@@ -2,10 +2,10 @@ using TerminalGuiDesigner.Operations.MenuOperations;
 
 namespace UnitTests.Operations;
 
-internal class ConvertMenuItemToSeperatorOperationTests : Tests
+internal class ConvertMenuItemToSeparatorOperationTests : Tests
 {
     [Test]
-    public void TestConvertToSeperator_RoundTrip_Do()
+    public void TestConvertToSeparator_RoundTrip_Do()
     {
         var mbIn = RoundTrip<Runnable, MenuBar>((d, v) =>
         {
@@ -13,7 +13,7 @@ internal class ConvertMenuItemToSeperatorOperationTests : Tests
             ClassicAssert.AreEqual(1, fileMenu.GetMenuItems(out _).Count);
             ClassicAssert.IsNotNull(fileMenu.GetMenuItems(out _)[0]);
 
-            var op = new ConvertMenuItemToSeperatorOperation(App, fileMenu.GetMenuItems(out _)[0]);
+            var op = new ConvertMenuItemToSeparatorOperation(App, fileMenu.GetMenuItems(out _)[0]);
 
             ClassicAssert.AreEqual(1, fileMenu.GetMenuItems(out _).Count);
             ClassicAssert.IsNotNull(fileMenu.GetMenuItems(out _)[0]);
@@ -30,14 +30,14 @@ internal class ConvertMenuItemToSeperatorOperationTests : Tests
     }
 
     [Test]
-    public void TestConvertToSeperator_RoundTrip_UnDo()
+    public void TestConvertToSeparator_RoundTrip_UnDo()
     {
         var mbIn = RoundTrip<Runnable, MenuBar>((d, v) =>
         {
             var fileMenu = v.SubViews.OfType<MenuBarItem>().First();
             var orig = fileMenu.GetMenuItems(out _)[0];
-            var origTitle = orig.Title.ToString();
-            var op = new ConvertMenuItemToSeperatorOperation(App, orig);
+            var origTitle = orig.Title;
+            var op = new ConvertMenuItemToSeparatorOperation(App, orig);
             op.Do();
             ClassicAssert.AreEqual(1, fileMenu.GetMenuItems(out _).Count);
             ClassicAssert.AreEqual(MenuBarExtensions.SeparatorTitle, fileMenu.GetMenuItems(out _)[0].Title.ToString());

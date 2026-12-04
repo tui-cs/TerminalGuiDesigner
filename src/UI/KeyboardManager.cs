@@ -115,11 +115,20 @@ public class KeyboardManager
 
         if (keystroke.ToString( ) == this.keyMap.SetShortcut)
         {
+
             var shortcutProp = typeof(MenuItem).GetProperty(nameof(MenuItem.Key))
                 ?? throw new Exception("MenuItem.Key property not found");
             var op = new SetChildPropertyOperation(this.app, menuItem, shortcutProp);
-            op.NewValue = Modals.GetShortcut(app);
-            OperationManager.Instance.Do(op);
+            op.NewValue = Modals.GetShortcut(app, out bool cancel);
+
+            if (!cancel)
+            {
+                OperationManager.Instance.Do(op);
+            }
+
+            menuItem.OpenAndSelect(true);
+
+
             return false;
         }
 
@@ -166,28 +175,15 @@ public class KeyboardManager
             var remove = new RemoveMenuItemOperation(this.app, menuItem);
             if (OperationManager.Instance.Do(remove))
             {
-                // if we are removing the last item
-                if (remove.PrunedTopLevelMenu)
+                // Keep the existing navigation when the open top-level menu itself was removed.
+                if (remove is { PrunedTopLevelMenu: true, Parent: MenuBarItem { SuperView: null } })
                 {
-                    // if we deleted the last menu item
-                    /*
-                    if (remove.Bar?.Menus.Length == 0)
-                    {
-                        remove.Bar.CloseMenu(false);
-                        return true;
-                    }*/
-
-                    // convert keystroke to left,
-                    // so we move to the next menu
                     ChangeKeyTo(keystroke, Key.CursorLeft);
                     return false;
                 }
 
-                // otherwise convert keystroke to up
-                // so that focus now sits nicely on the
-                // menu item above the deleted one
-                ChangeKeyTo(keystroke, Key.CursorUp);
-                return false;
+                remove.SelectAfterRemoval();
+                return true;
             }
         }
 
@@ -199,7 +195,7 @@ public class KeyboardManager
                 var titleProp = typeof(MenuItem).GetProperty(nameof(MenuItem.Title))
                     ?? throw new Exception("MenuItem.Title property not found");
                 var pasteOp = new SetChildPropertyOperation(this.app, menuItem, titleProp);
-                pasteOp.NewValue = (menuItem.Title?.ToString() ?? string.Empty) + text;
+                pasteOp.NewValue = menuItem.Title + text;
                 OperationManager.Instance.Do(pasteOp);
                 return true;
             }
@@ -224,7 +220,7 @@ public class KeyboardManager
             OperationManager.Instance.PendingOperation = pendingTitleOp;
         }
 
-        if (this.ApplyKeystrokeToString(menuItem.Title?.ToString() ?? string.Empty, keystroke, out var newValue))
+        if (this.ApplyKeystrokeToString(menuItem.Title, keystroke, out var newValue))
         {
             menuItem.Title = newValue;
             pendingTitleOp.NewValue = newValue;
@@ -265,7 +261,7 @@ public class KeyboardManager
     private void StartOperation(Design d)
     {
         // these can already handle editing themselves
-        if (d.View is TextField || d.View is TextView)
+        if (d.View is TextField or Terminal.Gui.Editor.Editor)
         {
             return;
         }

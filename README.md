@@ -217,7 +217,7 @@ italics are experimental and require passing the `-e` flag when starting applica
     - [x] Copy/Paste preserve tabs/content
   - [x] TextField
   - [x] TextValidateField
-  - [x] TextView
+  - [x] Editor (Terminal.Gui.Editor)
   - [x] TimeField
   - [x] TreeView
   - [x] View

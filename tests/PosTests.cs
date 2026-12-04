@@ -401,11 +401,6 @@ internal class PosTests : Tests
     [NonParallelizable]
     public bool IsAnchorEnd( Pos? testValue )
     {
-        if ( testValue is null )
-        {
-            Assert.Ignore( "BUG: Null returns true for this, when it shouldn't" );
-        }
-
         return testValue.IsAnchorEnd( );
     }
 
@@ -424,11 +419,6 @@ internal class PosTests : Tests
     [NonParallelizable]
     public bool IsCenter( Pos? testValue )
     {
-        if ( testValue is null )
-        {
-            Assert.Warn( "BUG: Null returns true for this, when it shouldn't" );
-        }
-
         return testValue.IsCenter( );
     }
 
@@ -455,11 +445,6 @@ internal class PosTests : Tests
     [NonParallelizable]
     public bool IsRelative( Pos? testValue )
     {
-        if ( testValue is null )
-        {
-            Assert.Ignore( "BUG: Null returns true for this, when it shouldn't" );
-        }
-
         return testValue.IsRelative( );
     }
 
@@ -483,37 +468,32 @@ internal class PosTests : Tests
     [Test]
     public void CreatePosRelative( [Values] Side side, [Values( -10, -5, 0, 5, 10 )] int offset )
     {
-        View v = new( );
+        using View v = new( );
         Design d = new(App, new( new FileInfo( "yarg.cs" ) ), "myView", v );
 
         Pos p = d.CreatePosRelative( side, offset );
-        if ( offset != 0 )
-        {
-            Assert.Ignore( "Bug results in offsets returning absolute positions. See PosExtensions.cs" );
-        }
-
         Assert.Multiple( ( ) =>
         {
-            Assert.That( p.IsRelative );
-            Assert.That( p.IsRelative( new List<Design> { d }, out Design? outDesign, out Side outSide ) );
+            Assert.That( p.IsRelative() );
+            var knownDesigns = new List<Design> { d };
+            Assert.That( p.IsRelative( knownDesigns, out Design? outDesign, out Side outSide ) );
             Assert.That( outDesign, Is.SameAs( d ) );
             Assert.That( outSide, Is.EqualTo( side ) );
+            Assert.That( p.GetPosType( knownDesigns, out var type, out _, out _, out _, out var actualOffset ) );
+            Assert.That( type, Is.EqualTo( PosType.Relative ) );
+            Assert.That( actualOffset, Is.EqualTo( offset ) );
         } );
     }
 
     [Test]
     public void NullPos( )
     {
-        var v = new View( );
-
-        Assume.That( v.X, Is.Null, "As of v1.7.0 a new View started getting null for its X, if this assert fails it means that behaviour was reverted and this test can be altered or suppressed" );
-
         Pos? nullPos = null;
-        Assert.That( nullPos.IsAbsolute );
+        Assert.That( nullPos.IsAbsolute() );
         Assert.That( nullPos.IsAbsolute( out int n ) );
         Assert.That( n, Is.Zero );
 
-        Assert.That( v.X.GetPosType( new List<Design>( ), out var type, out var val, out _, out _, out _ ) );
+        Assert.That( nullPos.GetPosType( new List<Design>( ), out var type, out var val, out _, out _, out _ ) );
 
         Assert.That( type, Is.EqualTo( PosType.Absolute ) );
         Assert.That( val, Is.Zero );
