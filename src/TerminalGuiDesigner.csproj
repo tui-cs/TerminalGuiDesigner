@@ -173,6 +173,7 @@
 		<PackageReference Include="Serilog.Extensions.Logging" Version="9.0.0" />
 		<PackageReference Include="Serilog.Sinks.File" Version="6.0.0" />
 		<PackageReference Include="Terminal.Gui" Version="2.6.1-develop.1" />
+		<PackageReference Include="Terminal.Gui.Editor" Version="2.5.7" />
 		<PackageReference Include="nlog" Version="5.3.3" />
 		<PackageReference Include="Basic.Reference.Assemblies.Net100" Version="1.7.7" />
 		<PackageReference Include="System.CodeDom" Version="11.0.0" />

@@ -16,10 +16,7 @@ internal class AddViewOperationTests : Tests
     public static HashSet<Type> PopoverTypes = new HashSet<Type>
     {
         typeof(DropDownList),
-        typeof(TextField),
-
-        // Has popover
-        typeof(TextView)
+        typeof(TextField)
     };
 
     [Test( Description = "Tests AddViewOperation against all SupportedViewTypes" )]
@@ -96,26 +93,29 @@ internal class AddViewOperationTests : Tests
     {
         var d = Get10By10View();
 
-        int stackSize = 0;
-
-        Assume.That( d.View.SubViews, Is.Empty );
+        var snapshots = new Stack<View[]>();
+        Assert.That( d.View.SubViews, Is.Empty );
 
         foreach (var type in SupportedViewTypes)
         {
-            stackSize++;
+            var before = d.View.SubViews.ToArray();
+            snapshots.Push( before );
             var instance = ViewFactory.Create(type);
             var op = new AddViewOperation(App, instance, d, "blah");
-            Assume.That( ( ) => OperationManager.Instance.Do( op ), Throws.Nothing );
+            OperationManager.Instance.Do( op );
 
-            Assume.That( d.View.SubViews, Has.Count.EqualTo( stackSize ) );
+            Assert.That( d.View.SubViews.Any( view => ReferenceEquals( view, instance ) ),
+                         Is.True, $"Expected adding {type.Name} to attach the control" );
+            Assert.That( d.View.SubViews,
+                         Has.Count.EqualTo( before.Length + (PopoverTypes.Contains(type) ? 2 : 1) ),
+                         $"Unexpected child count after adding {type.Name}" );
         }
 
-        for (int i = 1; i <= stackSize; i++)
+        while (snapshots.TryPop(out var before))
         {
-            Assert.That( OperationManager.Instance.Undo, Throws.Nothing );
-            Assert.That( d.View.SubViews,
-                         Has.Count.EqualTo( stackSize - i ),
-                         "Expected the count of views to decrease once each time we Undo" );
+            OperationManager.Instance.Undo();
+            Assert.That( d.View.SubViews.SequenceEqual( before, ReferenceEqualityComparer.Instance ),
+                         Is.True, $"Expected Undo to restore the previous {before.Length} child views" );
         }
 
         Assert.That( d.View.SubViews, Is.Empty );

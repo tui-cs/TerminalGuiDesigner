@@ -85,6 +85,12 @@ public class ViewToCode
     /// <exception cref="ArgumentNullException">Thrown if <paramref name="viewType"/> is null.</exception>
     public Design GenerateNewView(FileInfo csFilePath, string namespaceName, Type viewType)
     {
+        var sourceFile = this.GenerateNewViewFiles(csFilePath, namespaceName, viewType);
+        return new CodeToView(app, sourceFile).CreateInstance();
+    }
+
+    internal SourceCodeFile GenerateNewViewFiles(FileInfo csFilePath, string namespaceName, Type viewType)
+    {
         if (viewType is null)
         {
             throw new ArgumentNullException(nameof(viewType));
@@ -97,7 +103,7 @@ public class ViewToCode
         var csharpCode = GetGenerateNewViewCode(className, namespaceName);
         File.WriteAllText(sourceFile.CsFile.FullName, csharpCode);
 
-        var prototype = (View)(Activator.CreateInstance(viewType) ?? throw new Exception($"Could not create instance of Type '{viewType}' ('Activator.CreateInstance' returned null)"));
+        using var prototype = (View)(Activator.CreateInstance(viewType) ?? throw new Exception($"Could not create instance of Type '{viewType}' ('Activator.CreateInstance' returned null)"));
 
         FixDimensionsForNewRootView(prototype, viewType);
 
@@ -107,12 +113,7 @@ public class ViewToCode
 
         this.GenerateDesignerCs(design, viewType);
 
-        /* Reload the designer cs file to create a new instance (which is returned).
-         *  NOTE: prototype is not the same instance that is returned;
-         */
-
-        var decompiler = new CodeToView(app, sourceFile);
-        return decompiler.CreateInstance();
+        return sourceFile;
     }
 
     /// <summary>

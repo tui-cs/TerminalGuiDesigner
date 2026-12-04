@@ -43,33 +43,12 @@ namespace Showcase {
 
 
             // For TreeView<Object> you must define your classes and how they relate to one another
-            treeView2.AddObjects([new SomeObj(), new SomeObj(), new SomeObj()]);
-            treeView2.TreeBuilder = new DelegateTreeBuilder<object>((o) => ((SomeObj)o).Kids.Value, (o) => true);
+            treeView2.AddObjects([new TextTreeItem(), new TextTreeItem(), new TextTreeItem()]);
+            treeView2.TreeBuilder = new DelegateTreeBuilder<object>(o => ((TextTreeItem)o).Children.Value, _ => true);
 
             // Discards any known state of tree
             treeView2.RebuildTree();
         }
 
-        /// <summary>
-        /// Example class with infinite hierarchy of children
-        /// </summary>
-        class SomeObj
-        {
-            // My object has a random name
-            public string Name = Guid.NewGuid().ToString();
-
-            // Each of my objects has 2 sub objects lazily initialised
-            public Lazy<IEnumerable<SomeObj>> Kids = new Lazy<IEnumerable<SomeObj>>(() => [new SomeObj(), new SomeObj()]);
-
-
-            /// <summary>
-            /// Used for drawing the classes representation in the tree.  You can also register custom lamda via TreeView&lt;object&gt;.AspectGetter
-            /// </summary>
-            /// <returns></returns>
-            public override string ToString()
-            {
-                return Name;
-            }
-        }
     }
 }

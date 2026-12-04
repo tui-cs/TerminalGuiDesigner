@@ -1,11 +1,75 @@
 ﻿namespace UnitTests;
 
+using Terminal.Gui.Input;
+using Terminal.Gui.ViewBase;
+using TerminalGuiDesigner.UI.Windows;
+
 [TestFixture]
 [TestOf(typeof(Editor))]
 [Category("UI")]
 [NonParallelizable]
 internal class EditorTests : Tests
 {
+    [Test]
+    public void EscapeAtUnsavedChangesPromptKeepsDesignOpenAndFileUnchanged()
+    {
+        var folder = Directory.CreateTempSubdirectory("tgd-unsaved-");
+        try
+        {
+            var file = new FileInfo(Path.Combine(folder.FullName, "Sample.cs"));
+            using var initial = new ViewToCode(App).GenerateNewView(file, "Sample", typeof(Window)).View;
+            var designerFile = new SourceCodeFile(file).DesignerFile.FullName;
+            var original = File.ReadAllText(designerFile);
+            using var editor = new Editor(App);
+            bool requestedClose = false;
+            bool dismissedPrompt = false;
+            bool keptUnsavedChanges = false;
+            var deadline = DateTime.UtcNow.AddSeconds(10);
+            App.AddTimeout(TimeSpan.FromMilliseconds(20), () =>
+            {
+                if (DateTime.UtcNow >= deadline)
+                {
+                    editor.LastSavedOperation = OperationManager.Instance.GetLastAppliedOperation()?.UniqueIdentifier;
+                    App.RequestStop();
+                    return false;
+                }
+
+                if (!requestedClose && editor.SubViews.Select(v => v.Data).OfType<Design>().SingleOrDefault() is { } design)
+                {
+                    design.View.Width = Dim.Absolute(35);
+                    OperationManager.Instance.Do(new DummyOperation(App));
+                    requestedClose = true;
+                    App.Keyboard.RaiseKeyDownEvent(Key.Esc);
+                }
+                else if (requestedClose && !dismissedPrompt && App.TopRunnableView is ChoicesDialog)
+                {
+                    dismissedPrompt = true;
+                    App.Keyboard.RaiseKeyDownEvent(Key.Esc);
+                }
+                else if (dismissedPrompt && ReferenceEquals(App.TopRunnableView, editor))
+                {
+                    keptUnsavedChanges = editor.IsRunning && editor.HasUnsavedChanges;
+                    editor.LastSavedOperation = OperationManager.Instance.GetLastAppliedOperation()?.UniqueIdentifier;
+                    App.RequestStop();
+                    return false;
+                }
+
+                return true;
+            });
+
+            editor.Run(new Options { Path = designerFile });
+            Assert.That(dismissedPrompt, Is.True);
+            Assert.That(keptUnsavedChanges, Is.True);
+            Assert.That(File.ReadAllText(designerFile), Is.EqualTo(original));
+        }
+        finally
+        {
+            foreach (var file in folder.EnumerateFiles())
+                file.Delete();
+            folder.Delete();
+        }
+    }
+
     //TODO: Add more tests to flesh this out and cover Editor better
     [Test]
     public void TestHasUnsavedChanges( )

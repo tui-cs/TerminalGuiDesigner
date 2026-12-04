@@ -46,6 +46,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\src\TerminalGuiDesigner.csproj" />
+    <ProjectReference Include="..\Showcase\Showcase.csproj" />
     <Using Include="System" />
     <Using Include="System.IO" />
     <Using Include="System.Linq" />

@@ -207,22 +207,17 @@ public class MouseManager
                 // they want to move into anyway.
                 var into = dropInto?.GetNearestDesign();
 
-                if (into != null && dropInto != this.dragOperation.DropInto)
+                var drag = this.dragOperation;
+                this.dragOperation = null;
+                drag.DropInto = into?.View;
+
+                if (drag.IsImpossible && drag.PreventDrag.Any())
                 {
-                    // we are dragging into a new container
-                    this.dragOperation.DropInto = into.View;
-
-                   
-                    if (this.dragOperation.IsImpossible && this.dragOperation.PreventDrag.Any())
-                    {
-                        ErrorReporter?.ShowErrorThatViewIsUsedByOthers(this.dragOperation.PreventDrag);
-                        this.dragOperation.Abandon();
-                    }
-
-                    // end drag
-                    OperationManager.Instance.Do(this.dragOperation);
-                    this.dragOperation = null;
+                    ErrorReporter?.ShowErrorThatViewIsUsedByOthers(drag.PreventDrag);
+                    drag.Abandon();
                 }
+
+                OperationManager.Instance.Do(drag);
             }
 
             // end resize

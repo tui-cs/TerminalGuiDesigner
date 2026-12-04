@@ -12,6 +12,67 @@ namespace UnitTests;
 internal class MenuBarTests : Tests
 {
     [Test]
+    public void TypedSeparatorCanBeDeletedAndRestored()
+    {
+        var root = Get10By10View();
+        using View rootView = root.View;
+        var bar = ViewFactory.Create<MenuBar>();
+        var heading = bar.SubViews.OfType<MenuBarItem>().Single();
+        var item = new MenuItem { Title = string.Empty };
+        heading.PopoverMenu = new PopoverMenu([new MenuItem { Title = "Before" }, item]);
+        Assert.That(new AddViewOperation(App, bar, root, "menuBar").Do(), Is.True);
+        App.TopRunnableView?.LayoutSubViews();
+        Assert.That(item.OpenAndSelect(true), Is.True);
+
+        var keyboard = new KeyboardManager(App, new KeyMap());
+        for (int i = 0; i < 3; i++)
+        {
+            Assert.That(Key.TryParse("-", out var dash), Is.True);
+            Assert.That(keyboard.HandleKey(item, dash), Is.True);
+        }
+
+        Assert.That(item.Title, Is.EqualTo("---"));
+        Assert.That(item.OpenAndSelect(), Is.True);
+        Assert.That(keyboard.HandleKey(item, Key.DeleteChar), Is.True);
+        Assert.That(heading.GetMenuItems(out _), Does.Not.Contain(item));
+        OperationManager.Instance.Undo();
+        Assert.That(heading.GetChildMenu(out _)!.SubViews.Last(), Is.SameAs(item));
+        Assert.That(item.Title, Is.EqualTo("---"));
+    }
+
+    [TestCase(5, 0, false)]
+    [TestCase(5, 2, false)]
+    [TestCase(5, 2, true)]
+    [TestCase(1, 0, false)]
+    public void DeletingNestedMenuItemKeepsFocusNearby(int count, int index, bool backspace)
+    {
+        var root = Get10By10View();
+        using View rootView = root.View;
+        var bar = ViewFactory.Create<MenuBar>();
+        var heading = bar.SubViews.OfType<MenuBarItem>().Single();
+        var items = Enumerable.Range(0, count).Select(i => new MenuItem { Title = $"Item {i}" }).ToArray();
+        var branch = new MenuItem { Title = "Branch", SubMenu = new Menu(items) };
+        heading.PopoverMenu = new PopoverMenu([new MenuItem { Title = "Unrelated" }, branch]);
+        Assert.That(new AddViewOperation(App, bar, root, "menuBar").Do(), Is.True);
+        App.TopRunnableView?.LayoutSubViews();
+
+        var deleted = items[index];
+        if (backspace)
+            deleted.Title = string.Empty;
+        Assert.That(deleted.OpenAndSelect(), Is.True);
+        Assert.That(MenuTracker.GetFocusedMenuItemIfAny(App), Is.SameAs(deleted));
+
+        var keyboard = new KeyboardManager(App, new KeyMap());
+        var key = backspace ? Key.Backspace : Key.DeleteChar;
+        var handled = keyboard.HandleKey(deleted, key);
+
+        Assert.That(branch.GetMenuItems(out _), Does.Not.Contain(deleted));
+        var expected = count == 1 ? branch : items[index == 0 ? 1 : index - 1];
+        Assert.That(MenuTracker.GetFocusedMenuItemIfAny(App), Is.SameAs(expected));
+        Assert.That(handled, Is.True, "Delete must not also navigate the menu");
+    }
+
+    [Test]
     [TestOf( typeof( RemoveMenuItemOperation ) )]
     public void DeletingLastMenuItem_ShouldRemoveWholeBar( )
     {
@@ -546,11 +607,6 @@ internal class MenuBarTests : Tests
         Assume.That( mbOut, Is.Not.Null.And.InstanceOf<MenuBar>( ) );
         Assume.That( OperationManager.Instance.UndoStackSize, Is.Zero );
         Assume.That( OperationManager.Instance.RedoStackSize, Is.Zero );
-
-        Assert.Warn( "MenuTracker.Instance.CurrentlyOpenMenuItem cannot be guaranteed null at this time. See https://github.com/tui-cs/TerminalGuiDesigner/issues/270" );
-        // TODO: Enable this pre-condition once MenuTracker changes are implemented.
-        // See https://github.com/tui-cs/TerminalGuiDesigner/issues/270
-        //Assume.That( MenuTracker.Instance.CurrentlyOpenMenuItem, Is.Null );
 
         MenuTracker.Instance.Register( mbOut );
 

@@ -209,6 +209,7 @@ public partial class DragOperation : Operation
 
     private bool Do(DragMemento mem)
     {
+        bool changed = false;
         if (this.DropInto != null)
         {
             // if changing to a new container
@@ -216,6 +217,7 @@ public partial class DragOperation : Operation
             {
                 mem.Design.View.SuperView.Remove(mem.Design.View);
                 this.DropInto.Add(mem.Design.View);
+                changed = true;
             }
         }
 
@@ -223,19 +225,29 @@ public partial class DragOperation : Operation
         var dx = offsetP.X;
         var dy = offsetP.Y;
 
-        if (mem.Design.View.X.IsAbsolute() &&
+        if (mem.Design.View.X.IsAbsolute(out var previewX) &&
             mem.OriginalX.IsAbsolute(out var originX))
         {
-            mem.Design.GetDesignableProperty("X")?.SetValue(Pos.Absolute(originX + (this.DestinationX - dx)));
+            int x = originX + (this.DestinationX - dx);
+            if (x != originX || x != previewX)
+            {
+                mem.Design.GetDesignableProperty("X")?.SetValue(Pos.Absolute(x));
+            }
+            changed |= x != originX;
         }
 
-        if (mem.Design.View.Y.IsAbsolute() &&
+        if (mem.Design.View.Y.IsAbsolute(out var previewY) &&
             mem.OriginalY.IsAbsolute(out var originY))
         {
-            mem.Design.GetDesignableProperty("Y")?.SetValue(Pos.Absolute(originY + (this.DestinationY - dy)));
+            int y = originY + (this.DestinationY - dy);
+            if (y != originY || y != previewY)
+            {
+                mem.Design.GetDesignableProperty("Y")?.SetValue(Pos.Absolute(y));
+            }
+            changed |= y != originY;
         }
 
-        return true;
+        return changed;
     }
 
     /// <summary>

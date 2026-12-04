@@ -290,7 +290,7 @@ namespace TerminalGuiDesigner.UI
         public static bool AllowMultiLine(Property property)
         {
             // for the text editor control let them put multiple lines in
-            if (property.PropertyInfo.Name.Equals("Text") && property.Design.View is TextView tv && tv.Multiline)
+            if (property.PropertyInfo.Name.Equals("Text") && property.Design.View is Terminal.Gui.Editor.Editor { Multiline: true })
             {
                 return true;
             }

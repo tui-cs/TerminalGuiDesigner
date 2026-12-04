@@ -480,7 +480,7 @@ Type underscore before letter for alt key
             this.viewMenu.Title = "View";
             this.commandPaletteMenuItem = new Terminal.Gui.Views.MenuItem();
             this.commandPaletteMenuItem.Title = "Command Palette...";
-            this.commandPaletteMenuItem.Key = new Key("Esc");
+            this.commandPaletteMenuItem.Key = new Key("P, ShiftMask, CtrlMask");
             this.commandPaletteMenuItem.BindKeyToApplication = true;
             this.openViewMenuItem = new Terminal.Gui.Views.MenuItem();
             this.openViewMenuItem.Title = "Open View...";

@@ -27,9 +27,9 @@ public partial class ChoicesDialog
     private readonly IApplication app;
 
     /// <summary>
-    /// The index of the button user clicked (starting at 0).
+    /// The zero-based index of the chosen button, or -1 if the dialog was dismissed.
     /// </summary>
-    public int ActualResult { get; private set; }
+    public int ActualResult { get; private set; } = -1;
 
     private string _title;
 
@@ -110,14 +110,12 @@ public partial class ChoicesDialog
 
     internal static int Query(IApplication app, string title, string message, params string[] options)
     {
-        var dlg = new ChoicesDialog(app, title, message, options);
+        using var dlg = new ChoicesDialog(app, title, message, options);
         app.Run(dlg);
         return dlg.ActualResult;
     }
     internal static bool Confirm(IApplication app, string title, string message, string okText = "Yes", string cancelText = "No")
     {
-        var dlg = new ChoicesDialog(app, title, message, okText, cancelText);
-        app.Run(dlg);
-        return dlg.ActualResult == 0;
+        return Query(app, title, message, okText, cancelText) == 0;
     }
 }
