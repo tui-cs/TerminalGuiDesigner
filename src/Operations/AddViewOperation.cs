@@ -1,3 +1,4 @@
+using System.Reflection;
 using Terminal.Gui;
 using Terminal.Gui.App;
 using Terminal.Gui.ViewBase;
@@ -105,6 +106,10 @@ public class AddViewOperation : Operation
 
                 this.add = ViewFactory.Create(selected);
                 this.fieldName = this.to.GetUniqueFieldName(selected);
+                if (this.add is Terminal.Gui.Editor.Editor)
+                {
+                    this.WarnAboutEditorDependency();
+                }
             }
         }
 
@@ -129,6 +134,26 @@ public class AddViewOperation : Operation
 
         v.SetNeedsDraw();
         return true;
+    }
+
+    private void WarnAboutEditorDependency()
+    {
+        var root = this.to.GetRootDesign();
+        if (root.State.EditorDependencyWarningShown || root.GetAllDesigns().Any(d => d.View is Terminal.Gui.Editor.Editor))
+        {
+            return;
+        }
+
+        var assembly = typeof(Terminal.Gui.Editor.Editor).Assembly;
+        var version = assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion.Split('+')[0]
+            ?? assembly.GetName().Version!.ToString(3);
+        ChoicesDialog.Query(this.App, "Editor requires a NuGet package",
+            "To build this design, add this reference\n" +
+            "to an ItemGroup in your .csproj file\n" +
+            "if it is missing.\n\n" +
+            "<PackageReference Include=\"Terminal.Gui.Editor\"\n" +
+            $"    Version=\"{version}\" />", "OK");
+        root.State.EditorDependencyWarningShown = true;
     }
 
     private string TypeNameDelegate(Type? t)

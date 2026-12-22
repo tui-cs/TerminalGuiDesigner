@@ -217,7 +217,7 @@ italics are experimental and require passing the `-e` flag when starting applica
     - [x] Copy/Paste preserve tabs/content
   - [x] TextField
   - [x] TextValidateField
-  - [x] Editor (Terminal.Gui.Editor)
+  - [x] Editor (requires the separate [Terminal.Gui.Editor](https://www.nuget.org/packages/Terminal.Gui.Editor) NuGet package in your application project)
   - [x] TimeField
   - [x] TreeView
   - [x] View

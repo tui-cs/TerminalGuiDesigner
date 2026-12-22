@@ -41,6 +41,8 @@ public class DesignState
     /// </summary>
     public Design Design { get; }
 
+    internal bool EditorDependencyWarningShown { get; set; }
+
     private void Enter(object? sender, HasFocusEventArgs obj)
     {
         // it's not enter

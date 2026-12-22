@@ -1,4 +1,5 @@
 using Terminal.Gui.ViewBase;
+using TerminalGuiDesigner.UI.Windows;
 
 namespace UnitTests.Operations;
 
@@ -6,6 +7,71 @@ namespace UnitTests.Operations;
 [TestOf(typeof(AddViewOperation))]
 internal class AddViewOperationTests : Tests
 {
+    [TestCase(false)]
+    [TestCase(true)]
+    public void InteractiveAddWarnsOnceForEditorAcrossContainers(bool alreadyHasEditor)
+    {
+        var root = Get10By10View();
+        using var rootView = root.View;
+        var warnings = new List<string>();
+        var deadline = DateTime.UtcNow.AddSeconds(10);
+        var timer = App.AddTimeout(TimeSpan.FromMilliseconds(10), () =>
+        {
+            if (DateTime.UtcNow >= deadline)
+            {
+                App.RequestStop();
+                return true;
+            }
+
+            if (App.TopRunnableView is ChoicesDialog)
+            {
+                App.LayoutAndDraw();
+                var cells = App.Driver!.Contents!;
+                warnings.Add(string.Concat(cells.Cast<Terminal.Gui.Drawing.Cell>().Select(cell => cell.Grapheme)));
+                App.Keyboard.RaiseKeyDownEvent(Key.Enter);
+            }
+            else if (App.TopRunnableView is Window picker)
+            {
+                var list = picker.SubViews.OfType<ListView>().Single();
+                list.SelectedItem = list.Source!.ToList().Cast<object>().ToList().FindIndex(item => item.ToString() == "Editor");
+                list.NewMouseEvent(new Mouse { Flags = MouseFlags.LeftButtonDoubleClicked });
+            }
+
+            return true;
+        });
+
+        try
+        {
+            var container = ViewFactory.Create<FrameView>();
+            new AddViewOperation(App, container, root, "frame").Do();
+            if (alreadyHasEditor)
+            {
+                var existing = ViewFactory.Create<Terminal.Gui.Editor.Editor>();
+                new AddViewOperation(App, existing, root, "existing").Do();
+            }
+
+            var first = new AddViewOperation(App, (Design)container.Data!);
+            Assert.That(first.Do(), Is.True);
+            int expectedWarnings = alreadyHasEditor ? 0 : 1;
+            Assert.That(warnings, Has.Count.EqualTo(expectedWarnings));
+            if (!alreadyHasEditor)
+            {
+                var version = typeof(Terminal.Gui.Editor.Editor).Assembly.GetName().Version!.ToString(3);
+                Assert.That(warnings[0], Does.Contain("<PackageReference Include=\"Terminal.Gui.Editor\""));
+                Assert.That(warnings[0], Does.Contain($"Version=\"{version}\" />"));
+            }
+
+            first.Undo();
+            Assert.That(new AddViewOperation(App, root).Do(), Is.True);
+            Assert.That(warnings, Has.Count.EqualTo(expectedWarnings));
+            Assert.That(rootView.SubViews.OfType<Terminal.Gui.Editor.Editor>().Count(), Is.EqualTo(alreadyHasEditor ? 2 : 1));
+        }
+        finally
+        {
+            App.RemoveTimeout(timer);
+        }
+    }
+
     private static Type[] SupportedViewTypes { get; } = ViewFactory.SupportedViewTypes // Add MenuBar last so order is preserved in Assert check.
                                                                    .OrderBy( t => t == typeof( MenuBar ) ? int.MaxValue : 0 )
                                                                    .Select(PickFirstTTypeForGenerics)
