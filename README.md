@@ -112,7 +112,9 @@ To customize the default shortcuts, copy [Keys.yaml](src/Keys.yaml) into your cu
 - Drag from empty space in a container to draw a selection box. A view is selected if the box overlaps any part of its frame, even if it covers only a blank part of an `Editor`.
 - Drag a selected view to move the group. Click empty space to clear the selection.
 
-An empty `Editor` lets you see the views underneath it unless it is the only selected view. A dotted outline marks its bounds, and a `╬` in the lower-right corner shows that it belongs to a group selection. Click inside the outline to select the `Editor`. **Ctrl+B** toggles the designer's dotted outlines without changing the generated view.
+The designer draws a dotted outline around blank, borderless controls that blend into their parent's background. Click inside an outline to select the control. A `╬` in the lower-right corner marks a control in a group selection.
+
+With outlines enabled, an empty `Label`, `TextField`, or `Editor` can reveal controls underneath it. Selecting it alone restores its normal appearance. **Ctrl+B** toggles the outlines and this preview without changing the generated view.
 
 #### Editing menus
 

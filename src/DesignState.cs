@@ -27,18 +27,15 @@ public class DesignState
         this.Design.View.DrawComplete += this.DrawContentComplete;
         this.Design.View.HasFocusChanged += this.Enter;
 
-        if (design.View is Terminal.Gui.Editor.Editor editor &&
-            !editor.ViewportSettings.HasFlag(ViewportSettingsFlags.Transparent))
+        // Transparency affects sibling clipping, so decide it before the parent draws its children.
+        design.View.DrawingSubViews += (_, _) =>
         {
-            // Selection applies a temporary scheme. Let underlying views show through the outline.
-            void UpdatePreview() => editor.ViewportSettings = this.ShowEditorOutline
-                ? editor.ViewportSettings | ViewportSettingsFlags.Transparent
-                : editor.ViewportSettings & ~ViewportSettingsFlags.Transparent;
-
-            editor.SchemeChanged += (_, _) => UpdatePreview();
-            editor.ContentChanged += (_, _) => UpdatePreview();
-            UpdatePreview();
-        }
+            foreach (var child in design.View.SubViews)
+            {
+                if (child.Data is Design d)
+                    d.State.UpdatePreviewTransparency();
+            }
+        };
     }
 
     /// <summary>
@@ -69,25 +66,82 @@ public class DesignState
         }
     }
 
-    private bool ShowEditorOutline => this.Design.View is Terminal.Gui.Editor.Editor { Document: null or { TextLength: 0 } }
-        && SelectionManager.Instance.GetSingleSelectionOrNull() != this.Design;
+    private bool previewTransparent;
+
+    private bool CanOutline(View view) =>
+        view.SuperView is { } parent && view.Border.Thickness == Thickness.Empty
+        && SelectionManager.Instance.GetSingleSelectionOrNull() != this.Design
+        && (SelectionManager.Instance.Selected.Contains(this.Design)
+            || view.GetAttributeForRole(VisualRole.Normal).Background == parent.GetAttributeForRole(VisualRole.Normal).Background);
+
+    private void UpdatePreviewTransparency()
+    {
+        var view = this.Design.View;
+        // Leave user-specified transparency alone. Never infer transparency for graphical controls.
+        if (!this.previewTransparent && view.ViewportSettings.HasFlag(ViewportSettingsFlags.Transparent))
+            return;
+
+        bool emptyTextControl = view switch
+        {
+            Terminal.Gui.Editor.Editor editor => editor.Document is null or { TextLength: 0 },
+            Terminal.Gui.Views.Label or Terminal.Gui.Views.TextField => string.IsNullOrEmpty(view.GetActualText()),
+            _ => false
+        };
+        bool transparent = Editor.ShowBorders && emptyTextControl && this.CanOutline(view);
+        if (transparent == this.previewTransparent)
+            return;
+
+        this.previewTransparent = transparent;
+        view.ViewportSettings = transparent
+            ? view.ViewportSettings | ViewportSettingsFlags.Transparent
+            : view.ViewportSettings & ~ViewportSettingsFlags.Transparent;
+    }
+
+    private bool HasBlankViewport(View view)
+    {
+        if (this.Design.App.Driver?.Contents is not { } cells)
+            return false;
+
+        // A control can draw glyphs or colored cells without setting Text. Inspect only its visible cells.
+        var area = view.ViewportToScreen(new Rectangle(Point.Empty, view.Viewport.Size));
+        area.Intersect(new Rectangle(0, 0, cells.GetLength(1), cells.GetLength(0)));
+        var clip = view.GetClip();
+        var background = view.GetAttributeForRole(VisualRole.Normal).Background;
+        for (int y = area.Top; y < area.Bottom; y++)
+        {
+            for (int x = area.Left; x < area.Right; x++)
+            {
+                if (clip?.Contains(x, y) == false)
+                    continue;
+
+                var cell = cells[y, x];
+                if (!string.IsNullOrWhiteSpace(cell.Grapheme) || cell.Attribute?.Background != background)
+                    return false;
+            }
+        }
+
+        return true;
+    }
 
     private void DrawContentComplete(object? sender, DrawEventArgs r)
     {
-        if (Editor.ShowBorders && this.ShowEditorOutline)
+        if (!Editor.ShowBorders)
+            return;
+
+        var view = this.Design.View;
+        if (view.IsBorderlessContainerView() && (this.Design.IsRoot || view.SubViews.Count > 0))
         {
             this.DrawBorderlessViewFrame(r.NewViewport);
-        }
 
-        if (this.Design.View.IsBorderlessContainerView() && Editor.ShowBorders)
-        {
-            this.DrawBorderlessViewFrame(r.NewViewport);
-
-            foreach(var child in this.Design.View.SubViews)
+            foreach (var child in view.SubViews)
             {
                 child.SetNeedsDraw();
                 child.Draw(r.DrawContext);
             }
+        }
+        else if (this.CanOutline(view) && (this.previewTransparent || this.HasBlankViewport(view)))
+        {
+            this.DrawBorderlessViewFrame(r.NewViewport);
         }
     }
 
