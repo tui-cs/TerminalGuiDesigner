@@ -1,11 +1,12 @@
 ﻿using Terminal.Gui;
 using Terminal.Gui.App;
 using Terminal.Gui.ViewBase;
+using Terminal.Gui.Views;
 
 namespace TerminalGuiDesigner.Operations;
 
 /// <summary>
-/// Allows the user to resize a control by dragging from the bottom left corner
+/// Allows the user to resize a control by dragging from the bottom right corner
 /// to a new location.
 /// </summary>
 public class ResizeOperation : Operation
@@ -92,17 +93,25 @@ public class ResizeOperation : Operation
     /// <inheritdoc/>
     protected override bool DoImpl()
     {
+        // SetWidth and SetHeight add 1 to include the cell under the cursor.
+        // For example, resizing from (0, 0) to (1, 1) produces a 2 × 2 view when both dimensions are resizable.
         this.SetWidth();
         this.SetHeight();
 
-        return true;
+        return this.BeingResized.View.Width != this.OriginalWidth || this.BeingResized.View.Height != this.OriginalHeight;
     }
 
     private void SetHeight()
     {
-        // update width, the +1 comes because we want to include the cursor location in the Width.
-        // e.g. resize bounds 0,0 to 1,1 means we want a width/height of 2
-        if (this.BeingResized.View.Y.IsAbsolute(out var y) && this.BeingResized.View.Height.IsAbsolute())
+        // Single-row controls must retain their height even when the pointer moves vertically.
+        View view = this.BeingResized.View;
+        if (view is ProgressBar or TextField or TextValidateField or SpinnerView
+            || view.GetType().IsGenericType(typeof(NumericUpDown<>)))
+        {
+            return;
+        }
+
+        if (view.Y.IsAbsolute(out var y) && view.Height.IsAbsolute())
         {
             this.BeingResized.GetDesignableProperty("Height")?.SetValue(Math.Max(1, this.DestinationY + 1 - y));
         }
@@ -110,7 +119,9 @@ public class ResizeOperation : Operation
 
     private void SetWidth()
     {
-        if (this.BeingResized.View.X.IsAbsolute(out var x) && this.BeingResized.View.Width.IsAbsolute())
+        // The spinner style determines the width of its frames.
+        View view = this.BeingResized.View;
+        if (view is not SpinnerView && view.X.IsAbsolute(out var x) && view.Width.IsAbsolute())
         {
             this.BeingResized.GetDesignableProperty("Width")?.SetValue(Math.Max(1, this.DestinationX + 1 - x));
         }

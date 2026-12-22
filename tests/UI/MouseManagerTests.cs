@@ -1,4 +1,5 @@
 using System.Runtime.CompilerServices;
+using Terminal.Gui.Drawing;
 using Terminal.Gui.Input;
 using Terminal.Gui.ViewBase;
 
@@ -9,6 +10,55 @@ namespace UnitTests.UI;
 [Category( "UI" )]
 internal class MouseManagerTests : Tests
 {
+    [TestCase(typeof(ProgressBar), 10, 1)]
+    [TestCase(typeof(TextField), 10, 1)]
+    [TestCase(typeof(DateEditor), 10, 1)]
+    [TestCase(typeof(TimeEditor), 10, 1)]
+    [TestCase(typeof(SpinnerView), 8, 1)]
+    [TestCase(typeof(NumericUpDown<int>), 10, 1)]
+    [TestCase(typeof(Line), 10, 1)]
+    [TestCase(typeof(Line), 1, 4, true)]
+    [TestCase(typeof(TableView), 10, 4)]
+    public void DiagonalResizeRespectsViewDimensions(Type type, int width, int height, bool vertical = false)
+    {
+        Design root = Get10By10View();
+        using View view = (View)Activator.CreateInstance(type)!;
+        if (vertical)
+        {
+            ((Line)view).Orientation = Orientation.Vertical;
+        }
+
+        int initialWidth = vertical ? 1 : 8;
+        int initialHeight = vertical ? 3 : 1;
+        view.Width = initialWidth;
+        view.Height = initialHeight;
+        view.Data = new Design(App, root.SourceCode, "view", view);
+        root.View.Add(view);
+        MouseManager manager = new(App);
+
+        void CheckSize(int w, int h)
+        {
+            Assert.That(view.Width, Is.EqualTo(Dim.Absolute(w)));
+            Assert.That(view.Height, Is.EqualTo(Dim.Absolute(h)));
+        }
+
+        manager.HandleMouse(new Mouse { Position = new Point(initialWidth - 1, initialHeight - 1), Flags = MouseFlags.LeftButtonPressed }, root);
+        manager.HandleMouse(new Mouse { Position = new Point(9, 3), Flags = MouseFlags.LeftButtonPressed }, root);
+        CheckSize(width, height);
+        manager.HandleMouse(new Mouse { Position = new Point(9, 3), Flags = MouseFlags.LeftButtonReleased }, root);
+        CheckSize(width, height);
+        if (view is SpinnerView)
+        {
+            Assert.That(OperationManager.Instance.UndoStackSize, Is.Zero);
+            return;
+        }
+
+        OperationManager.Instance.Undo();
+        CheckSize(initialWidth, initialHeight);
+        OperationManager.Instance.Redo();
+        CheckSize(width, height);
+    }
+
     [Test]
     public void DragResizeView<T>( [ValueSource( nameof( DragResizeView_Types ) )] T dummy )
         where T : View, new( )
