@@ -82,6 +82,13 @@ public class MouseManager
                 }
             }
 
+            // Clicking empty space can clear selection without changing keyboard focus.
+            if (drag is Terminal.Gui.Editor.Editor { HasFocus: true, Data: Design focusedEditor }
+                && SelectionManager.Instance.Selected.Count == 0)
+            {
+                SelectionManager.Instance.SetSelection(focusedEditor);
+            }
+
             // if mousing down in empty space
             if (drag != null && drag.IsContainerView() && !isLowerRight && !isBorder)
             {

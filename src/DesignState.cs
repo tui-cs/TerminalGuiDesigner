@@ -26,7 +26,15 @@ public class DesignState
         this.Design = design;
         this.Design.View.DrawComplete += this.DrawContentComplete;
         this.Design.View.HasFocusChanged += this.Enter;
+        if (design.View is Terminal.Gui.Editor.Editor editor)
+        {
+            this.originallyTransparent = editor.ViewportSettings.HasFlag(ViewportSettingsFlags.Transparent);
+            editor.ContentChanged += (_, _) => this.UpdateEditorTransparency(editor);
+            this.UpdateEditorTransparency(editor);
+        }
     }
+
+    private readonly bool originallyTransparent;
 
     /// <summary>
     /// Gets or Sets the explicitly defined <see cref="Scheme"/> that the user wants for their <see cref="View"/>.
@@ -56,9 +64,42 @@ public class DesignState
         }
     }
 
+    private bool ShowEditorOutline => this.Design.View is Terminal.Gui.Editor.Editor { Document: null or { TextLength: 0 } }
+        && SelectionManager.Instance.GetSingleSelectionOrNull() != this.Design;
+
+    internal void SetSelected(bool selected)
+    {
+        var view = this.Design.View;
+        view.SetScheme(selected ? SelectionManager.Instance.SelectedScheme : this.OriginalScheme);
+        if (view is Terminal.Gui.Editor.Editor editor)
+        {
+            this.UpdateEditorTransparency(editor);
+        }
+    }
+
+    private void UpdateEditorTransparency(Terminal.Gui.Editor.Editor editor)
+    {
+        // Let covered controls show through the empty editor without passing mouse clicks through it.
+        editor.ViewportSettings = this.originallyTransparent || this.ShowEditorOutline
+            ? editor.ViewportSettings | ViewportSettingsFlags.Transparent
+            : editor.ViewportSettings & ~ViewportSettingsFlags.Transparent;
+    }
+
     private void DrawContentComplete(object? sender, DrawEventArgs r)
     {
-        if (this.Design.View.IsBorderlessContainerView() && Editor.ShowBorders)
+        if (!Editor.ShowBorders)
+        {
+            return;
+        }
+
+        // Keep an empty editor visible against its parent without changing its text or layout.
+        if (this.ShowEditorOutline)
+        {
+            this.DrawBorderlessViewFrame(r.NewViewport);
+            return;
+        }
+
+        if (this.Design.View.IsBorderlessContainerView())
         {
             this.DrawBorderlessViewFrame(r.NewViewport);
 
