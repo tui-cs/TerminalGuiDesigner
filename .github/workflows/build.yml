@@ -25,7 +25,7 @@ jobs:
 
       - name: Test
         run: >-
-          dotnet test tests/UnitTests.csproj --configuration Debug --no-build
+          dotnet test tests/UnitTests.csproj --configuration Debug --no-build --verbosity normal
           --collect:"XPlat Code Coverage" --settings tests/coverlet.runsettings
           --results-directory tests/TestResults
 
