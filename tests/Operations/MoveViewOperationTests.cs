@@ -19,7 +19,7 @@ namespace UnitTests.Operations
             lbl.Y = 2;
 
             new AddViewOperation(App, lbl, designOut, "lbl").Do();
-            var lblDesign = (Design)lbl.Data;
+            var lblDesign = GetDesign(lbl);
 
             var move = new MoveViewOperation(App, lblDesign, 3, 4);
             
@@ -55,7 +55,7 @@ namespace UnitTests.Operations
             lbl.Y = Pos.Center();
 
             new AddViewOperation(App, lbl, designOut, "lbl").Do();
-            var lblDesign = (Design)lbl.Data;
+            var lblDesign = GetDesign(lbl);
 
             var move = new MoveViewOperation(App, lblDesign, 5, 5);
 
@@ -86,7 +86,7 @@ namespace UnitTests.Operations
 
 
             new AddViewOperation(App, lbl, designOut, "lbl").Do();
-            var lblDesign = (Design)lbl.Data;
+            var lblDesign = GetDesign(lbl);
 
             var parentSize = designOut.View.GetContentSize();
 

@@ -58,7 +58,7 @@ internal class DragOperationTests : Tests
         lbl.Data = lblDesign;
         d.View.Add(lbl);
 
-        App.TopRunnableView.Add(d.View);
+        App.TopRunnableView!.Add(d.View);
         App.TopRunnableView.LayoutSubViews();
 
         MouseDrag(d, 2, 0, 2, 3);
@@ -244,7 +244,7 @@ internal class DragOperationTests : Tests
         ClassicAssert.AreEqual(1, screen.X);
         ClassicAssert.AreEqual(1, screen.Y);
 
-        var frameView = ViewFactory.Create(typeof(FrameView));
+        var frameView = ViewFactory.Create<FrameView>();
         frameView.X = 10;
         frameView.Y = 10;
         var op = new AddViewOperation(App, frameView, rootDesign, "frame");
@@ -264,7 +264,7 @@ internal class DragOperationTests : Tests
         lbl.Data = lblDesign;
         frameView.Add(lbl);
 
-        App.TopRunnableView.Add(rootDesign.View);
+        App.TopRunnableView!.Add(rootDesign.View);
         App.TopRunnableView.LayoutSubViews();
 
         // check screen coordinates are as expected

@@ -38,7 +38,7 @@ internal class MoveColumnOperationTests : Tests
             dt.Columns.RemoveAt(1);
             dt.Columns.RemoveAt(1);
             dt.Columns.RemoveAt(1);
-            ClassicAssert.AreEqual(1, v.Table.Columns);
+            ClassicAssert.AreEqual(1, v.Table?.Columns);
 
             ClassicAssert.IsTrue(new MoveColumnOperation(App, d, dt.Columns[0],1).IsImpossible,"Should be impossible to move Column when there is only one of them");
         }, out _);

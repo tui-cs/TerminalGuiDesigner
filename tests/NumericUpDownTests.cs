@@ -8,7 +8,7 @@ namespace UnitTests;
 [TestFixture(typeof(double))]
 [TestFixture(typeof(float))]
 [TestFixture(typeof(decimal))]
-public class NumericUpDownTests<T> : Tests
+internal class NumericUpDownTests<T> : Tests
     where T : notnull
 {
     

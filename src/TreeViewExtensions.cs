@@ -26,7 +26,7 @@ namespace TerminalGuiDesigner
         {
             if (tv is TreeView basicTreeView)
             {
-                return !basicTreeView.Objects.Any();
+                return basicTreeView.Objects?.Any() != true;
             }
 
             if (!tv.GetType().IsGenericType(typeof(TreeView<>)))

@@ -40,6 +40,7 @@ public partial class PointEditor : IValueGetterDialog {
     /// </summary>
     public float ResultY {get;private set;}
 
+    /// <inheritdoc/>
     [CanBeNull] public object ActualResult => new PointF(ResultX, ResultY);
 
     /// <summary>

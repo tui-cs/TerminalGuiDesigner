@@ -20,7 +20,7 @@ public partial class DragOperation : Operation
     /// Views which reference the <see cref="Design"/> being operated on and so would
     /// crash or break if the view were moved to another container (see <see cref="DropInto"/>)
     /// </summary>
-    public Design[] PreventDrag { get; set; }
+    public Design[] PreventDrag { get; set; } = [];
 
     /// <summary>
     /// Initializes a new instance of the <see cref="DragOperation"/> class.
@@ -215,7 +215,7 @@ public partial class DragOperation : Operation
             // if changing to a new container
             if (this.DropInto != mem.OriginalSuperView)
             {
-                mem.Design.View.SuperView.Remove(mem.Design.View);
+                mem.Design.View.SuperView?.Remove(mem.Design.View);
                 this.DropInto.Add(mem.Design.View);
                 changed = true;
             }

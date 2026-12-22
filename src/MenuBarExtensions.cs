@@ -30,7 +30,7 @@ public static class MenuBarExtensions
     /// <summary>
     /// Walks all menus in <paramref name="menuBar"/> and replaces any <see cref="Line"/> views
     /// (produced by code generation for separators) with sentinel <see cref="MenuItem"/> instances
-    /// whose <see cref="MenuItem.Title"/> is <see cref="SeparatorTitle"/>.
+    /// whose title is <see cref="SeparatorTitle"/>.
     /// Call this after loading a <see cref="MenuBar"/> from generated code.
     /// </summary>
     public static void ConvertLineSeparatorsToSentinels(this MenuBar menuBar)
@@ -78,10 +78,11 @@ public static class MenuBarExtensions
     }
 
     /// <summary>
-    /// Returns the <see cref="MenuBarItem"/> that appears at the <paramref name="screenX"/> of the click.
+    /// Returns the menu bar item at the click position.
     /// </summary>
     /// <param name="menuBar"><see cref="MenuBar"/> you want to find the clicked <see cref="MenuBarItem"/> (top level menu) for.</param>
-    /// <param name="screenX">Screen coordinate of the click in X.</param>
+    /// <param name="application">The application hosting the menu.</param>
+    /// <param name="mouse">The mouse event to inspect.</param>
     /// <returns>The <see cref="MenuBarItem"/> under the mouse at this position or null (only considers X).</returns>
     public static MenuBarItem? ScreenToMenuBarItem(this MenuBar menuBar, IApplication application, Mouse mouse)
     {
@@ -111,11 +112,11 @@ public static class MenuBarExtensions
     /// have a PopoverMenu.
     /// </para>
     /// <para>
-    /// Otherwise if it is a regular MenuItem entry e.g. File->New then it may have an SubMenu
-    /// ordinary SubMenu i.e. not a popover.
+    /// A regular menu item can instead own a submenu.
     /// </para>
-    /// <param name="menuItem">The MenuItem to get the menu from.</param>
-    /// 
+    /// </summary>
+    /// <param name="menuItem">The item whose child menu to return.</param>
+    /// <param name="wasPopover">True if the child menu belongs to a popover.</param>
     /// <returns>The Menu containing child items, or null if none exists.</returns>
     public static Menu? GetChildMenu(this MenuItem menuItem, out bool wasPopover)
     {

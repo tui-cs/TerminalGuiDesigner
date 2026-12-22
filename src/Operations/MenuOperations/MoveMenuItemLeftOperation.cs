@@ -44,7 +44,7 @@ public class MoveMenuItemLeftOperation : MenuItemOperation
         if (this.Parent != null)
         {
             var items = this.Parent.GetMenuItems(out _);
-            this.pulledFromIndex = items.IndexOf(this.OperateOn);
+            this.pulledFromIndex = items.IndexOf(toMove);
         }
     }
 

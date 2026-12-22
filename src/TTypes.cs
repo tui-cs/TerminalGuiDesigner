@@ -7,7 +7,7 @@ namespace TerminalGuiDesigner
 {
     /// <summary>
     /// Provides knowledge about how to handle different T types for generic
-    /// views e.g. <see cref="Slider"/>, <see cref="TreeView{T}"/>
+    /// views such as <see cref="TreeView{T}"/>.
     /// </summary>
     public static class TTypes
     {

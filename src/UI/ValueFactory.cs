@@ -56,7 +56,7 @@ namespace TerminalGuiDesigner.UI
             }
             if (type == typeof(Pos))
             {
-                return RunEditor(app, new PosEditor(app, design, (Pos)oldValue ?? throw new Exception("Pos property was unexpectedly null")), out newValue);
+                return RunEditor(app, new PosEditor(app, design, (Pos?)oldValue ?? throw new Exception("Pos property was unexpectedly null")), out newValue);
             }
             if (type == typeof(Size))
             {
@@ -81,7 +81,7 @@ namespace TerminalGuiDesigner.UI
             }
             if (type == typeof(Dim))
             {
-                return RunEditor(app, new DimEditor(app, design, (Dim)oldValue), out newValue);
+                return RunEditor(app, new DimEditor(app, design, (Dim?)oldValue ?? throw new InvalidOperationException("Dim property was unexpectedly null")), out newValue);
             }
             if (type == typeof(bool))
             {
@@ -115,7 +115,7 @@ namespace TerminalGuiDesigner.UI
                 }
                 else
                 {
-                    var designer = new ArrayEditor(app, design, type.GetElementTypeEx(), (IList)oldValue);
+                    var designer = new ArrayEditor(app, design, type.GetElementTypeEx(), (IList?)oldValue ?? Array.Empty<object>());
                     app.Run(designer);
 
                     if (!designer.Cancelled)

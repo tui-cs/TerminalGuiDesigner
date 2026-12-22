@@ -10,7 +10,7 @@ using Key = Terminal.Gui.Input.Key;
 namespace TerminalGuiDesigner.UI.Windows;
 
 /// <summary>
-/// Static methods for launching popups that illicit choices from user (e.g. <see cref="GetInt(string, string, int?, out int?)"/>).
+/// Prompts the user for values such as integers with <see cref="GetInt"/>.
 /// </summary>
 public class Modals
 {
@@ -214,6 +214,7 @@ public class Modals
         return key == Key.DeleteChar ? KeyCode.Null : key;
     }
 
+    /// <summary>Checks whether a key can be assigned as a shortcut.</summary>
     public static bool IsValidShortcut(Key key)
     {
         const KeyCode modifierMask = KeyCode.CtrlMask | KeyCode.ShiftMask | KeyCode.AltMask;

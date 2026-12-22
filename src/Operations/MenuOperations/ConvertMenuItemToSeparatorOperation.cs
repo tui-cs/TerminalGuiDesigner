@@ -7,7 +7,7 @@ namespace TerminalGuiDesigner.Operations.MenuOperations;
 /// <para>
 /// Converts a <see cref="MenuItem"/> into a Separator (horizontal line in menu).
 /// In the designer the separator is stored as a <see cref="MenuItem"/> with
-/// <see cref="MenuBarExtensions.SeparatorTitle"/> as its <see cref="MenuItem.Title"/>.
+/// <see cref="MenuBarExtensions.SeparatorTitle"/> as its menu item title.
 /// When code is generated it becomes a <c>new Line { Orientation = Orientation.Horizontal }</c>
 /// and on load those Line views are converted back to sentinel MenuItems.
 /// </para>

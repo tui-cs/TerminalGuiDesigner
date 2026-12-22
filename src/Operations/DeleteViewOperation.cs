@@ -11,14 +11,14 @@ namespace TerminalGuiDesigner.Operations;
 public class DeleteViewOperation : Operation
 {
     private readonly Design[] delete;
-    private readonly View[] from;
+    private readonly View?[] from;
     private readonly Design[] originalSelection;
 
     /// <summary>
     /// Views which reference the <see cref="Design"/> being operated on and so would
     /// crash or break if the view were deleted
     /// </summary>
-    public Design[] PreventDeleting { get; set; }
+    public Design[] PreventDeleting { get; set; } = [];
 
     /// <summary>
     /// Initializes a new instance of the <see cref="DeleteViewOperation"/> class.
@@ -63,10 +63,7 @@ public class DeleteViewOperation : Operation
     {
         for (int i = 0; i < this.delete.Length; i++)
         {
-            if (this.from[i] != null)
-            {
-                this.from[i].Add(this.delete[i].View);
-            }
+            this.from[i]?.Add(this.delete[i].View);
         }
 
         SelectionManager.Instance.ForceSetSelection(this.originalSelection);
@@ -85,9 +82,9 @@ public class DeleteViewOperation : Operation
 
         for (int i = 0; i < this.delete.Length; i++)
         {
-            if (this.from[i] != null)
+            if (this.from[i] is View parent)
             {
-                this.from[i].Remove(this.delete[i].View);
+                parent.Remove(this.delete[i].View);
                 removedAny = true;
             }
         }

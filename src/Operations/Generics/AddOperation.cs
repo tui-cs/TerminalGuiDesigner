@@ -8,8 +8,8 @@ namespace TerminalGuiDesigner.Operations.Generics;
 
 /// <summary>
 /// Generic abstract class for an <see cref="Operation"/> which adds a new element
-/// to a collection hosted by a <see cref="View"/> e.g. a new <see cref="Tab"/>
-/// to a <see cref="TabView"/>.
+/// to a collection hosted by a view, such as a new item
+/// in a menu.
 /// </summary>
 /// <typeparam name="T1">The <see cref="View"/> that hosts the collection you want to modify.</typeparam>
 /// <typeparam name="T2">The element <see cref="Type"/> that makes up the collection, that is being added to.</typeparam>

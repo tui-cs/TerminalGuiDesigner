@@ -20,13 +20,13 @@ internal class DeleteViewOperationTests : Tests
         new AddViewOperation(App, lbl2, designOut, "lbl2").Do();
 
         // not impossible, we could totally delete either of these
-        ClassicAssert.IsFalse(new DeleteViewOperation(App, (Design)lbl1.Data).IsImpossible);
-        ClassicAssert.IsFalse(new DeleteViewOperation(App, (Design)lbl2.Data).IsImpossible);
+        ClassicAssert.IsFalse(new DeleteViewOperation(App, GetDesign(lbl1)).IsImpossible);
+        ClassicAssert.IsFalse(new DeleteViewOperation(App, GetDesign(lbl2)).IsImpossible);
 
         // we now have a dependency of lbl2 on lbl1 so deleting lbl1 will go badly
         lbl2.X = Pos.Right(lbl1) + 5;
 
-        ClassicAssert.IsTrue(new DeleteViewOperation(App, (Design)lbl1.Data).IsImpossible);
+        ClassicAssert.IsTrue(new DeleteViewOperation(App, GetDesign(lbl1)).IsImpossible);
     }
 
     [Test]
@@ -48,11 +48,11 @@ internal class DeleteViewOperationTests : Tests
         lbl2.X = Pos.Right(lbl1) + 5;
 
         // Deleting both at once should be possible since there are no hanging references
-        ClassicAssert.IsFalse(new DeleteViewOperation(App, (Design)lbl1.Data, (Design)lbl2.Data).IsImpossible);
-        ClassicAssert.IsFalse(new DeleteViewOperation(App, (Design)lbl2.Data, (Design)lbl1.Data).IsImpossible);
+        ClassicAssert.IsFalse(new DeleteViewOperation(App, GetDesign(lbl1), GetDesign(lbl2)).IsImpossible);
+        ClassicAssert.IsFalse(new DeleteViewOperation(App, GetDesign(lbl2), GetDesign(lbl1)).IsImpossible);
 
         ClassicAssert.AreEqual(3, designOut.GetAllDesigns().Count());
-        var cmd = new DeleteViewOperation(App, (Design)lbl2.Data, (Design)lbl1.Data);
+        var cmd = new DeleteViewOperation(App, GetDesign(lbl2), GetDesign(lbl1));
         ClassicAssert.IsTrue(cmd.Do());
         ClassicAssert.AreEqual(1, designOut.GetAllDesigns().Count());
 
@@ -73,7 +73,7 @@ internal class DeleteViewOperationTests : Tests
 
         new AddViewOperation(App, lbl1, designOut, "lbl1").Do();
 
-        var lbl1Design = (Design)lbl1.Data;
+        var lbl1Design = GetDesign(lbl1);
 
         SelectionManager.Instance.SetSelection(lbl1Design);
 
@@ -114,7 +114,7 @@ internal class DeleteViewOperationTests : Tests
         // Add dependency: lbl2 depends on lbl1
         lbl2.X = Pos.Right(lbl1) + 5;
 
-        var cmd = new DeleteViewOperation(App, (Design)lbl1.Data);
+        var cmd = new DeleteViewOperation(App, GetDesign(lbl1));
 
         ClassicAssert.IsTrue(cmd.IsImpossible, "Deleting lbl1 should be impossible because lbl2 depends on it");
         ClassicAssert.AreEqual(1, cmd.PreventDeleting.Length, "PreventDeleting should contain exactly one dependent design");
@@ -135,7 +135,7 @@ internal class DeleteViewOperationTests : Tests
         new AddViewOperation(App, lbl1, designOut, "lbl1").Do();
         new AddViewOperation(App, lbl2, designOut, "lbl2").Do();
 
-        var cmd = new DeleteViewOperation(App, (Design)lbl1.Data);
+        var cmd = new DeleteViewOperation(App, GetDesign(lbl1));
 
         ClassicAssert.IsFalse(cmd.IsImpossible, "Deleting lbl1 should be possible because nothing depends on it");
         ClassicAssert.IsEmpty(cmd.PreventDeleting, "PreventDeleting should be empty when no dependents exist");

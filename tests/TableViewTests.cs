@@ -26,8 +26,8 @@ internal class TableViewTests : Tests
 
         Assert.Multiple( ( ) =>
         {
-            Assert.That( tableIn.Table.Columns, Is.EqualTo( tableOut.Table.Columns ) );
-            Assert.That( tableIn.Table.Rows, Is.EqualTo( tableOut.Table.Rows ) );
+            Assert.That( tableIn.Table?.Columns, Is.Not.Null.And.EqualTo( tableOut.Table?.Columns ) );
+            Assert.That( tableIn.Table?.Rows, Is.Not.Null.And.EqualTo( tableOut.Table?.Rows ) );
         } );
         tableOut.Dispose( );
     }
@@ -47,7 +47,7 @@ internal class TableViewTests : Tests
                                                                 out TableView tableOut );
 
         // Views should collide on column name but still compile
-        var designBackIn = ( (Design)tableIn.Data ).GetRootDesign( );
+        var designBackIn = GetDesign(tableIn).GetRootDesign( );
         var tables = designBackIn.View.GetActualSubviews( ).OfType<TableView>( ).ToArray( );
 
         Assert.That( tables, Has.Exactly( 2 ).InstanceOf<TableView>( ) );

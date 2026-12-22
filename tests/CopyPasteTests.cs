@@ -31,7 +31,7 @@ internal class CopyPasteTests : Tests
 
         Assert.That( new AddViewOperation(App, tv, d, "mytbl").Do() );
 
-        var tvDesign = (Design)tv.Data;
+        var tvDesign = GetDesign(tv);
 
         Assert.Multiple( ( ) =>
         {
@@ -110,7 +110,7 @@ internal class CopyPasteTests : Tests
         Assume.That( tableSource, Is.Not.Null );
         Assert.Multiple( ( ) =>
         {
-            Assert.That( tableSource.Columns, Is.EqualTo( 2 ) );
+            Assert.That( tableSource!.Columns, Is.EqualTo( 2 ) );
             Assert.That( tableSource.Rows, Is.Zero );
             Assert.That( tableSource.ColumnNames[0], Is.EqualTo( columnName1 ) );
             Assert.That( tableSource.ColumnNames[1], Is.EqualTo( columnName2 ) );
@@ -146,7 +146,7 @@ internal class CopyPasteTests : Tests
 
         var selected = SelectionManager.Instance;
         selected.Clear();
-        selected.SetSelection((Design)lbl.Data, (Design)tb.Data);
+        selected.SetSelection(GetDesign(lbl), GetDesign(tb));
 
         new CopyOperation(App, SelectionManager.Instance.Selected.ToArray()).Do();
         var cmd = new PasteOperation(App, d);
@@ -197,7 +197,7 @@ internal class CopyPasteTests : Tests
         var selected = SelectionManager.Instance;
 
         // Copy only the TextField and not the View it's Pos points to
-        new CopyOperation(App, (Design)tb.Data).Do();
+        new CopyOperation(App, GetDesign(tb)).Do();
 
         var cmd = new PasteOperation(App, d);
 

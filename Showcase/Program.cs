@@ -38,11 +38,12 @@ namespace Showcase
 
                 tv.Accepted += (s, e) =>
                 {
-                    var row = tv.Value.SelectedCell.Y;
+                    var row = tv.Value?.SelectedCell.Y ?? -1;
                     if (row >= 0 && row < types.Length)
                     {
                         var toCreate = types[row];
-                        View view = (View)Activator.CreateInstance(toCreate);
+                        if (Activator.CreateInstance(toCreate) is not View view)
+                            return;
                         
                         if(view is Runnable r)
                         {

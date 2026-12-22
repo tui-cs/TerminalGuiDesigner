@@ -8,7 +8,7 @@ namespace TerminalGuiDesigner.Operations.MenuOperations;
 
 /// <summary>
 /// Renames a <see cref="MenuItem"/>.  Normally names are automatically
-/// generated based on <see cref="MenuItem.Title"/>.  If this operation is
+/// generated from the menu item title.  If this operation is
 /// used then a user provided name will be used instead.  This name will
 /// become the private field of the class being designed when written out
 /// to a .Designer.cs file.
@@ -20,7 +20,7 @@ public class RenameMenuItemOperation : MenuItemOperation
 
     /// <summary>
     /// Initializes a new instance of the <see cref="RenameMenuItemOperation"/> class.
-    /// Note that this operation renames the field name in .Designer.cs not the <see cref="MenuItem.Title"/>.
+    /// Note that this operation renames the field name in .Designer.cs not the menu item title.
     /// </summary>
     /// <param name="app">The application instance.</param>
     /// <param name="toRename">The column to choose a new private field name for.</param>

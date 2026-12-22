@@ -19,7 +19,7 @@ public class SchemeToCode : ToCodeBase
     /// Initializes a new instance of the <see cref="SchemeToCode"/> class.
     /// </summary>
     /// <param name="scheme">The <see cref="Scheme"/> tracked by
-    /// <see cref="SchemeManager"/> that is to be added to .Designer.cs.</param>
+    /// the scheme registry that is to be added to .Designer.cs.</param>
     public SchemeToCode(NamedScheme scheme)
     {
         this.scheme = scheme;

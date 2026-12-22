@@ -8,7 +8,7 @@ namespace TerminalGuiDesigner.Operations;
 
 /// <summary>
 /// <see cref="Operation"/> for adding a new <see cref="View"/> to a <see cref="Design"/>.
-/// Supports adding to the root or any container view (e.g. <see cref="TabView"/>).
+/// Supports adding to the root or any container view (e.g. <see cref="FrameView"/>).
 /// </summary>
 public class AddViewOperation : Operation
 {
@@ -22,12 +22,13 @@ public class AddViewOperation : Operation
     /// wrapped by <paramref name="to"/> with the provided <paramref name="fieldName"/>.
     /// </summary>
     /// <param name="add">A <see cref="View"/> instance to add.  If you want to pick at runtime then
-    /// use <see cref="AddViewOperation(Design)"/> overload instead.</param>
+    /// use <see cref="AddViewOperation(IApplication, Design)"/> overload instead.</param>
     /// <param name="to">A <see cref="Design"/> (which should be <see cref="Design.IsContainerView"/>)
     /// to add the <paramref name="add"/> to.</param>
     /// <param name="fieldName">Field name to assign to <paramref name="add"/> when wrapping it as a
     /// <see cref="Design"/>.  This determines the private field name that it will have in the .Designer.cs
     /// file.</param>
+    /// <param name="app">The current application.</param>
     public AddViewOperation(IApplication app, View add, Design to, string? fieldName) : base(app)
     {
         this.add = add;
@@ -103,7 +104,7 @@ public class AddViewOperation : Operation
                     }
                 }
 
-                this.add = ViewFactory.Create(selected);
+                this.add = ViewFactory.CreateForType(selected);
                 this.fieldName = this.to.GetUniqueFieldName(selected);
             }
         }

@@ -6,7 +6,7 @@ using Attribute = Terminal.Gui.Drawing.Attribute;
 namespace TerminalGuiDesigner.UI.Windows;
 
 /// <summary>
-/// Version of <see cref="Scheme"/> with setters, for use with <see cref="SchemeEditor"/>
+/// Editable copy of a <see cref="Scheme"/>.
 /// </summary>
 class MutableScheme
 {

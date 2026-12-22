@@ -92,7 +92,7 @@ public class Property : ToCodeBase
 
     /// <summary>
     /// Sets a new value for the <see cref="PropertyInfo"/>.  For complex properties like <see cref="Scheme"/>
-    /// this may involve other steps (e.g. interacting with <see cref="SchemeManager"/>).
+    /// this may involve other steps (e.g. interacting with the scheme registry).
     /// </summary>
     /// <param name="value">New value to set.</param>
     /// <exception cref="ArgumentException">Thrown if invalid values are passed.</exception>

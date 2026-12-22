@@ -48,6 +48,7 @@ public abstract class Operation : IOperation
         return this.GetOperationName();
     }
 
+    /// <summary>Creates an operation for the specified application.</summary>
     protected Operation(IApplication app)
     {
         App = app;

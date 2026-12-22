@@ -190,7 +190,7 @@ public class KeyboardManager
         // When menu is being edited let user paste in text e.g. command names
         if (keystroke == keyMap.Paste)
         {
-            if (Clipboard.TryGetClipboardData(out string text) && IsValidSimpleStringToPaste(text))
+            if (this.app.Clipboard?.TryGetClipboardData(out string text) == true && IsValidSimpleStringToPaste(text))
             {
                 var titleProp = typeof(MenuItem).GetProperty(nameof(MenuItem.Title))
                     ?? throw new Exception("MenuItem.Title property not found");
@@ -305,7 +305,7 @@ public class KeyboardManager
 
     private bool ApplyKeystrokeToString(string? str, Key keystroke, out string newString)
     {
-        newString = str;
+        newString = str ?? string.Empty;
 
         if (keystroke == Key.Backspace)
         {
