@@ -71,7 +71,7 @@ namespace Showcase {
             this.Add(this.button);
             this.button2.Width = Dim.Auto();
             this.button2.Height = Dim.Auto();
-            this.button2.X = 46;
+            this.button2.X = 51;
             this.button2.Y = 2;
             this.button2.Visible = true;
             this.button2.CanFocus = true;
@@ -83,7 +83,7 @@ namespace Showcase {
             this.Add(this.button2);
             this.button3.Width = Dim.Auto();
             this.button3.Height = Dim.Auto();
-            this.button3.X = 49;
+            this.button3.X = 54;
             this.button3.Y = 4;
             this.button3.Visible = true;
             this.button3.CanFocus = true;
