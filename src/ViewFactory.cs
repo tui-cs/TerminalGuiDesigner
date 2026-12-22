@@ -241,6 +241,9 @@ public static class ViewFactory
                 SetDefaultDimensions( newView, width ?? 5, height ?? 1 );
                 break;
             case ProgressBar pb:
+                pb.ProgressBarStyle = ProgressBarStyle.Blocks;
+                pb.ProgressBarFormat = ProgressBarFormat.Simple;
+                pb.SegmentCharacter = new System.Text.Rune('▌');
                 pb.Fraction = 1f;
                 SetDefaultDimensions( newView, width ?? 10, height ?? 1 );
                 break;
