@@ -13,15 +13,21 @@ internal class ViewExtensionsTests : Tests
     {
         using var root = Get10By10View().View;
         var target = new View { Width = 8, Height = 8 };
-        var dragged = new View { Width = 6, Height = 6 };
+        var dragged = new View { Width = 6, Height = 6, CanFocus = true };
         var child = new View { Width = 4, Height = 4 };
         dragged.Add(child);
         root.Add(target, dragged);
         App.TopRunnableView!.LayoutSubViews();
 
+        dragged.SetFocus();
+        Assert.That(dragged.HasFocus, Is.True);
+        int visibilityChanges = 0;
+        dragged.VisibleChanged += (_, _) => visibilityChanges++;
         var mouse = new Mouse { Position = new Point(2, 2) };
         Assert.That(root.HitTest(App, mouse, out _, out _), Is.SameAs(child));
         Assert.That(root.HitTest(App, mouse, out _, out _, dragged), Is.SameAs(target));
+        Assert.That(visibilityChanges, Is.Zero);
+        Assert.That(dragged.HasFocus, Is.True);
     }
 
     // upper left corner tests

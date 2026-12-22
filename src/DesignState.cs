@@ -26,15 +26,20 @@ public class DesignState
         this.Design = design;
         this.Design.View.DrawComplete += this.DrawContentComplete;
         this.Design.View.HasFocusChanged += this.Enter;
-        if (design.View is Terminal.Gui.Editor.Editor editor)
+
+        if (design.View is Terminal.Gui.Editor.Editor editor &&
+            !editor.ViewportSettings.HasFlag(ViewportSettingsFlags.Transparent))
         {
-            this.originallyTransparent = editor.ViewportSettings.HasFlag(ViewportSettingsFlags.Transparent);
-            editor.ContentChanged += (_, _) => this.UpdateEditorTransparency(editor);
-            this.UpdateEditorTransparency(editor);
+            // Selection applies a temporary scheme. Let underlying views show through the outline.
+            void UpdatePreview() => editor.ViewportSettings = this.ShowEditorOutline
+                ? editor.ViewportSettings | ViewportSettingsFlags.Transparent
+                : editor.ViewportSettings & ~ViewportSettingsFlags.Transparent;
+
+            editor.SchemeChanged += (_, _) => UpdatePreview();
+            editor.ContentChanged += (_, _) => UpdatePreview();
+            UpdatePreview();
         }
     }
-
-    private readonly bool originallyTransparent;
 
     /// <summary>
     /// Gets or Sets the explicitly defined <see cref="Scheme"/> that the user wants for their <see cref="View"/>.
@@ -67,39 +72,14 @@ public class DesignState
     private bool ShowEditorOutline => this.Design.View is Terminal.Gui.Editor.Editor { Document: null or { TextLength: 0 } }
         && SelectionManager.Instance.GetSingleSelectionOrNull() != this.Design;
 
-    internal void SetSelected(bool selected)
-    {
-        var view = this.Design.View;
-        view.SetScheme(selected ? SelectionManager.Instance.SelectedScheme : this.OriginalScheme);
-        if (view is Terminal.Gui.Editor.Editor editor)
-        {
-            this.UpdateEditorTransparency(editor);
-        }
-    }
-
-    private void UpdateEditorTransparency(Terminal.Gui.Editor.Editor editor)
-    {
-        // Let covered controls show through the empty editor without passing mouse clicks through it.
-        editor.ViewportSettings = this.originallyTransparent || this.ShowEditorOutline
-            ? editor.ViewportSettings | ViewportSettingsFlags.Transparent
-            : editor.ViewportSettings & ~ViewportSettingsFlags.Transparent;
-    }
-
     private void DrawContentComplete(object? sender, DrawEventArgs r)
     {
-        if (!Editor.ShowBorders)
-        {
-            return;
-        }
-
-        // Keep an empty editor visible against its parent without changing its text or layout.
-        if (this.ShowEditorOutline)
+        if (Editor.ShowBorders && this.ShowEditorOutline)
         {
             this.DrawBorderlessViewFrame(r.NewViewport);
-            return;
         }
 
-        if (this.Design.View.IsBorderlessContainerView())
+        if (this.Design.View.IsBorderlessContainerView() && Editor.ShowBorders)
         {
             this.DrawBorderlessViewFrame(r.NewViewport);
 

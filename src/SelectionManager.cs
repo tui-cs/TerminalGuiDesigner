@@ -103,7 +103,7 @@ public class SelectionManager
         // reset old color schemes so views don't still look selected
         foreach (var d in selected)
         {
-            d.State.SetSelected(false);
+            d.View.SetScheme(d.State.OriginalScheme );
         }
     }
 
@@ -151,7 +151,7 @@ public class SelectionManager
         foreach (var d in this.selection)
         {
             // since the view is selected mark it so
-            d.State.SetSelected(true);
+            d.View.SetScheme(this.SelectedScheme);
         }
     }
 }
