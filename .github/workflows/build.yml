@@ -41,20 +41,15 @@ jobs:
           path: nupkg/*.nupkg
           if-no-files-found: error
 
-      - name: Locate coverage report
-        if: github.event_name == 'push' && github.ref == 'refs/heads/v2' && github.repository == 'tui-cs/TerminalGuiDesigner'
-        run: cp tests/TestResults/*/coverage.opencover.xml coverage.opencover.xml
+      - name: Generate coverage badge
+        shell: pwsh
+        run: ./.github/scripts/New-CoverageBadge.ps1 -OutputPath "$env:RUNNER_TEMP/coverage-gist.json"
 
       - name: Update coverage badge
-        if: github.event_name == 'push' && github.ref == 'refs/heads/v2' && github.repository == 'tui-cs/TerminalGuiDesigner'
-        uses: simon-k/dotnet-code-coverage-badge@v1.0.0
-        with:
-          label: Unit Test Coverage
-          color: brightgreen
-          path: coverage.opencover.xml
-          gist-filename: code-coverage.json
-          gist-id: 2a31eee1c9151917aa8d17b59bc86633
-          gist-auth-token: ${{ secrets.GIST_AUTH_TOKEN }}
+        if: github.event_name == 'push' && !github.event.deleted && github.ref == 'refs/heads/v2' && github.repository == 'tui-cs/TerminalGuiDesigner'
+        env:
+          GH_TOKEN: ${{ secrets.GIST_AUTH_TOKEN }}
+        run: gh api --method PATCH /gists/2a31eee1c9151917aa8d17b59bc86633 --input "$RUNNER_TEMP/coverage-gist.json" --silent
 
   release:
     needs: validate
