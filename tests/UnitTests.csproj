@@ -75,4 +75,21 @@
 		<Using Include="Moq" />
   </ItemGroup>
 
+  <Target Name="CoverageReport">
+    <PropertyGroup>
+      <CoverageResults Condition="'$(CoverageResults)' == ''">TestResults</CoverageResults>
+    </PropertyGroup>
+    <ItemGroup>
+      <CoverageFile Include="$(CoverageResults)/*/coverage.opencover.xml" />
+    </ItemGroup>
+    <Error Condition="'@(CoverageFile->Count())' != '1'"
+           Text="Expected one OpenCover report under $(CoverageResults). Use a fresh results directory." />
+    <XmlPeek XmlInputPath="@(CoverageFile)"
+             Query="(/CoverageSession/Modules/Module[ModuleName='TerminalGuiDesigner']//SequencePoint)[1]/@vc">
+      <Output TaskParameter="Result" PropertyName="FirstVisitCount" />
+    </XmlPeek>
+    <Error Condition="'$(FirstVisitCount)' == ''"
+           Text="No TerminalGuiDesigner sequence points were collected." />
+    <ReportGenerator ReportFiles="@(CoverageFile)" TargetDirectory="$(CoverageResults)/html" ReportTypes="Html" />
+  </Target>
 </Project>

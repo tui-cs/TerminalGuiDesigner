@@ -1,21 +1,14 @@
-﻿<?xml version="1.0" encoding="utf-8" ?>
+<?xml version="1.0" encoding="utf-8"?>
 <RunSettings>
   <DataCollectionRunSettings>
     <DataCollectors>
-      <DataCollector friendlyName="XPlat code coverage">
+      <DataCollector friendlyName="XPlat Code Coverage">
         <Configuration>
-          <Format>opencover</Format>          
-          <Exclude>[tests]*,[TerminalGuiDesigner]*.Designer.cs,[TerminalGuiDesigner]*UI*,[coverlet.*.tests?]*,[*]Coverlet.Core*</Exclude> <!-- [Assembly-Filter]Type-Filter -->
-          <Include></Include> <!-- [Assembly-Filter]Type-Filter -->
-          <ExcludeByAttribute></ExcludeByAttribute>
-          <ExcludeByFile></ExcludeByFile> <!-- Globbing filter -->
-          <IncludeDirectory></IncludeDirectory>
-          <SingleHit>false</SingleHit>
-          <UseSourceLink>true</UseSourceLink>
+          <Format>opencover</Format>
+          <Include>[TerminalGuiDesigner]*</Include>
+          <!-- The assembly allowlist above keeps UnitTests and Showcase out of the report. -->
           <IncludeTestAssembly>true</IncludeTestAssembly>
-          <SkipAutoProps>true</SkipAutoProps>
-          <DeterministicReport>false</DeterministicReport>
-          <ResultsDirectory>TestResults/</ResultsDirectory>
+          <ExcludeAssembliesWithoutSources>None</ExcludeAssembliesWithoutSources>
         </Configuration>
       </DataCollector>
     </DataCollectors>
