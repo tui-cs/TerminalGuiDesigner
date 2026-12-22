@@ -1,64 +1,86 @@
 name: Build, test and package
 
-on: push
+on:
+  push:
+  pull_request:
+    branches: [v2]
+
+permissions:
+  contents: read
 
 jobs:
-  package:
+  validate:
     runs-on: ubuntu-latest
-    
-    environment: production
-    
-    permissions:
-      contents: read
-      id-token: write
-      
     steps:
-      - uses: actions/checkout@v4
-
-      - name: Setup .NET
-        uses: actions/setup-dotnet@v4
+      - uses: actions/checkout@v7
         with:
-          dotnet-version: '10.0.x'
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '11.0.x'
 
       - name: Build
-        run: cd src && dotnet build
+        run: dotnet build src/TerminalGuiDesigner.sln --configuration Debug
 
       - name: Test
-        run: |
-          cd tests && dotnet test --configuration Debug --verbosity normal --collect:'XPlat Code Coverage' --settings coverlet.runsettings
+        run: >-
+          dotnet test tests/UnitTests.csproj --configuration Debug --no-build
+          --collect:"XPlat Code Coverage" --settings tests/coverlet.runsettings
+          --results-directory tests/TestResults
 
-      - name: Move test results to accessible directory
-        run: |
-          mkdir -p TestResults
-          find tests/TestResults -type f -name "*.xml" -exec mv -v --backup=numbered {} TestResults/ \;
+      - name: Pack
+        if: github.event_name == 'push' && !github.event.deleted && startsWith(github.ref, 'refs/tags/v') && github.repository == 'tui-cs/TerminalGuiDesigner'
+        run: dotnet pack src/TerminalGuiDesigner.csproj --configuration Debug --no-build --output ./nupkg
 
-      - name: Create Test Coverage Badge
+      - name: Upload validated release package
+        if: github.event_name == 'push' && !github.event.deleted && startsWith(github.ref, 'refs/tags/v') && github.repository == 'tui-cs/TerminalGuiDesigner'
+        uses: actions/upload-artifact@v7
+        with:
+          name: nuget-package
+          path: nupkg/*.nupkg
+          if-no-files-found: error
+
+      - name: Locate coverage report
+        if: github.event_name == 'push' && github.ref == 'refs/heads/v2' && github.repository == 'tui-cs/TerminalGuiDesigner'
+        run: cp tests/TestResults/*/coverage.opencover.xml coverage.opencover.xml
+
+      - name: Update coverage badge
+        if: github.event_name == 'push' && github.ref == 'refs/heads/v2' && github.repository == 'tui-cs/TerminalGuiDesigner'
         uses: simon-k/dotnet-code-coverage-badge@v1.0.0
-        id: create_coverage_badge
         with:
           label: Unit Test Coverage
           color: brightgreen
-          path: TestResults/coverage.opencover.xml
+          path: coverage.opencover.xml
           gist-filename: code-coverage.json
-          # https://gist.github.com/tznind/2a31eee1c9151917aa8d17b59bc86633
           gist-id: 2a31eee1c9151917aa8d17b59bc86633
-          gist-auth-token: ${{ secrets.GIST_AUTH_TOKEN }}   
-    
-      - name: Print Code Coverage
-        run: |
-          echo "Code coverage percentage: ${{steps.create_coverage_badge.outputs.percentage}}%"
-          echo "Badge data: ${{steps.create_coverage_badge.outputs.badge}}"
+          gist-auth-token: ${{ secrets.GIST_AUTH_TOKEN }}
 
-      - name: Pack
-        run: cd src && dotnet pack --configuration Debug --output ./nupkg
-  
-      # Get a short-lived NuGet API key
-      - name: NuGet login (OIDC → temp API key)
+  release:
+    needs: validate
+    if: github.event_name == 'push' && !github.event.deleted && startsWith(github.ref, 'refs/tags/v') && github.repository == 'tui-cs/TerminalGuiDesigner'
+    runs-on: ubuntu-latest
+    environment: production
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: nuget-package
+          path: nupkg
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '11.0.x'
+
+      - name: NuGet login
         uses: NuGet/login@v1
         id: login
         with:
           user: ${{ secrets.NUGET_USER }}
-    
+
       - name: Publish to NuGet
-        if: contains(github.ref, 'refs/tags/v')
-        run: dotnet nuget push ./src/nupkg/*.nupkg --api-key ${{steps.login.outputs.NUGET_API_KEY}} --source https://api.nuget.org/v3/index.json --skip-duplicate
+        env:
+          NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
+        run: dotnet nuget push ./nupkg/*.nupkg --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate
