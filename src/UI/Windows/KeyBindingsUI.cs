@@ -20,27 +20,22 @@ namespace TerminalGuiDesigner.UI.Windows {
     using Terminal.Gui.Input;
 
     public partial class KeyBindingsUI {
-        private readonly IApplication app;
-        private readonly KeyMap keyMap;
-        private readonly PropertyInfo[] _props;
-
         public bool Save { get; set; } = false;
 
         public KeyBindingsUI(IApplication app, KeyMap keyMap) {
-            this.app = app;
-            this.keyMap = keyMap;
             InitializeComponent();
 
-            _props = typeof(KeyMap).GetProperties()
+            var pending = keyMap with { };
+            var shortcuts = typeof(KeyMap).GetProperties()
                 .Where(p=>p.PropertyType == typeof(string))
                 .OrderBy(p=>p.Name)
                 .ToArray();
             
-            tableView.Table = new EnumerableTableSource<PropertyInfo>(_props,
+            tableView.Table = new EnumerableTableSource<PropertyInfo>(shortcuts,
                 new Dictionary<string, Func<PropertyInfo, object>>()
                 {
                     { "Function", p => p.Name },
-                    { "Key", p => p.GetValue(this.keyMap) }
+                    { "Key", p => p.GetValue(pending) }
                 });
 
             var keyStyle = tableView.Style.GetOrCreateColumnStyle(1);
@@ -49,8 +44,8 @@ namespace TerminalGuiDesigner.UI.Windows {
 
             keyStyle.ColorGetter = (k) =>
             {
-                var val = _props[k.RowIndex].GetValue(this.keyMap);
-                var matches = _props.Select(k => k.GetValue(this.keyMap)).Count(v => Equals(v,val));
+                var val = shortcuts[k.RowIndex].GetValue(pending);
+                var matches = shortcuts.Count(p => Equals(p.GetValue(pending), val));
                 if (matches > 1)
                 {
                     return badCellColor;
@@ -64,11 +59,11 @@ namespace TerminalGuiDesigner.UI.Windows {
             tableView.KeyBindings.Add(Key.Enter, new KeyBinding([Command.Activate]));
             tableView.Activating += (s, e) =>
             {                
-                var prop = _props[tableView.Value.SelectedCell.Y];
+                var prop = shortcuts[tableView.Value.SelectedCell.Y];
                 var k = Modals.GetShortcut(app, out bool cancel);
                 if(!cancel)
                 {
-                    prop.SetValue(this.keyMap, k.ToString());
+                    prop.SetValue(pending, k.ToString());
                 }
 
                 this.SetNeedsDraw();
@@ -76,17 +71,19 @@ namespace TerminalGuiDesigner.UI.Windows {
             };
             btnReset.Accepting += (s, e) =>
             {
-                var defaultMap = new KeyMap();
-                foreach (var p in _props)
-                {
-                    var def = p.GetValue(defaultMap);
-                    p.SetValue(this.keyMap, def);
-                    this.SetNeedsDraw();
-                }
+                pending = new KeyMap();
+                this.SetNeedsDraw();
+                e.Handled = true;
             };
 
             btnSave.Accepting += (s, e) =>
             {
+                // KeyboardManager shares this instance. Apply only the shortcuts edited here.
+                foreach (var shortcut in shortcuts)
+                {
+                    shortcut.SetValue(keyMap, shortcut.GetValue(pending));
+                }
+
                 Save = true;
                 e.Handled = true;
                 app.RequestStop();
