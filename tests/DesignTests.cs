@@ -1,4 +1,4 @@
-﻿using Terminal.Gui.ViewBase;
+using Terminal.Gui.ViewBase;
 
 namespace UnitTests;
 
@@ -8,6 +8,32 @@ namespace UnitTests;
 [Category( "UI" )]
 internal class DesignTests : Tests
 {
+    [Test]
+    public void ClickingProgressBarPreservesStyle()
+    {
+        static void Click(ProgressBar bar)
+        {
+            bar.CanFocus = true;
+            var click = new Mouse { Flags = MouseFlags.LeftButtonClicked };
+            bar.NewMouseEvent(click);
+            Assert.That(click.Handled, Is.True);
+        }
+
+        var restored = RoundTrip<Window, ProgressBar>((_, bar) =>
+        {
+            Assert.That(bar.ProgressBarStyle, Is.EqualTo(ProgressBarStyle.Blocks));
+            Assert.That(bar.ProgressBarFormat, Is.EqualTo(ProgressBarFormat.Simple));
+            Assert.That(bar.SegmentCharacter, Is.EqualTo(new System.Text.Rune('▌')));
+
+            bar.ProgressBarStyle = ProgressBarStyle.Continuous;
+            Click(bar);
+            Assert.That(bar.ProgressBarStyle, Is.EqualTo(ProgressBarStyle.Continuous));
+        }, out _);
+
+        Click(restored);
+        Assert.That(restored.ProgressBarStyle, Is.EqualTo(ProgressBarStyle.Continuous));
+    }
+
     [Test]
     [Category( "Terminal.Gui Compatibility" )]
     [TestCaseSource( nameof( CanDesignExpectedProperties_Cases ) )]

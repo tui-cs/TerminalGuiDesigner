@@ -225,6 +225,12 @@ public class Design
             tf.MouseEvent += (s,e)=>this.SuppressNativeClickEvents(s,e);
         }
 
+        if (subView is ProgressBar bar)
+        {
+            // Select the bar without activating it, which cycles its style.
+            bar.MouseEvent += (s, e) => this.SuppressNativeClickEvents(s, e, true);
+        }
+
         if (subView is Button btn)
         {
             // prevent control from responding to events
