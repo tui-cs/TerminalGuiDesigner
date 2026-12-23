@@ -60,6 +60,37 @@ internal class DesignOutlineTests : Tests
     }
 
     [Test]
+    public void LoadedNestedControlsUseTheirImmediateParentForPreview()
+    {
+        var root = Get10By10View();
+        using var parent = root.View;
+        var panel = new View { Data = "panel", X = 1, Y = 1, Width = 8, Height = 8 };
+        var edge = new Label { Data = "edge", Width = 4, Height = 1, Text = "Edge" };
+        var back = new Label { Data = "back", X = 2, Y = 3, Width = 4, Height = 1, Text = "Back" };
+        var front = new Label { Data = "front", X = 1, Y = 1, Width = 6, Height = 5 };
+        parent.SetScheme(Background(Color.Red));
+        panel.SetScheme(Background(Color.Blue));
+        front.SetScheme(Background(Color.Blue));
+        panel.Add(edge, back, front);
+        parent.Add(panel);
+
+        root.CreateSubControlDesigns();
+        App.LayoutAndDraw(true);
+        Assert.That(CellAt(parent, 0, 0), Is.EqualTo("."));
+        Assert.That(CellAt(panel, 0, 0), Is.EqualTo("E"));
+        Assert.That(CellAt(panel, 6, 0), Is.EqualTo("."));
+        Assert.That(CellAt(front, 2, 0), Is.EqualTo("."));
+        Assert.That(CellAt(back, 0, 0), Is.EqualTo("B"));
+
+        front.Text = "Top";
+        App.LayoutAndDraw(true);
+        Assert.That(front.Frame.Height, Is.EqualTo(5));
+        Assert.That(front.ViewportSettings.HasFlag(ViewportSettingsFlags.Transparent), Is.False);
+        Assert.That(CellAt(front, 0, 0), Is.EqualTo("T"));
+        Assert.That(CellAt(back, 0, 0), Is.EqualTo(" "));
+    }
+
+    [Test]
     public void SelectionDoesNotPinAnInheritedScheme()
     {
         var root = Get10By10View();

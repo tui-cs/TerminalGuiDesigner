@@ -14,9 +14,7 @@ namespace TerminalGuiDesigner;
 public class DesignState
 {
     /// <summary>
-    /// Initializes a new instance of the <see cref="DesignState"/> class. Registers
-    /// events on the <see cref="Design.View"/> that track entering, redrawing etc
-    /// as well as capturing initial state e.g. <see cref="OriginalScheme"/>.
+    /// Tracks focus and design-time appearance for the supplied design.
     /// </summary>
     /// <param name="design">The parent that this class will hold state for.  You
     /// should set it's <see cref="Design.State"/> property to the new instance.
@@ -24,18 +22,7 @@ public class DesignState
     public DesignState(Design design)
     {
         this.Design = design;
-        this.Design.View.DrawComplete += this.DrawContentComplete;
         this.Design.View.HasFocusChanged += this.Enter;
-
-        // Transparency affects sibling clipping, so decide it before the parent draws its children.
-        design.View.DrawingSubViews += (_, _) =>
-        {
-            foreach (var child in design.View.SubViews)
-            {
-                if (child.Data is Design d)
-                    d.State.UpdatePreviewTransparency();
-            }
-        };
     }
 
     /// <summary>
@@ -67,6 +54,24 @@ public class DesignState
     }
 
     private bool previewTransparent;
+
+    internal void PrepareChildPreviews(object? sender, DrawEventArgs args)
+    {
+        var view = this.Design.View;
+        // Draw behind the children and leave their stacking order and clipping to Terminal.Gui.
+        if (Editor.ShowBorders && view.SubViews.Count > 0 && view.IsBorderlessContainerView())
+        {
+            this.DrawBorderlessViewFrame(view.Viewport);
+        }
+
+        foreach (var child in view.SubViews)
+        {
+            if (child.Data is Design design)
+            {
+                design.State.UpdatePreviewTransparency();
+            }
+        }
+    }
 
     private bool CanOutline(View view) =>
         view.SuperView is { } parent && view.Border.Thickness == Thickness.Empty
@@ -123,23 +128,17 @@ public class DesignState
         return true;
     }
 
-    private void DrawContentComplete(object? sender, DrawEventArgs r)
+    internal void DrawContentComplete(object? sender, DrawEventArgs r)
     {
         if (!Editor.ShowBorders)
             return;
 
         var view = this.Design.View;
-        if (view.IsBorderlessContainerView() && (this.Design.IsRoot || view.SubViews.Count > 0))
-        {
-            this.DrawBorderlessViewFrame(r.NewViewport);
+        if (view.SubViews.Count > 0 && view.IsBorderlessContainerView())
+            return;
 
-            foreach (var child in view.SubViews)
-            {
-                child.SetNeedsDraw();
-                child.Draw(r.DrawContext);
-            }
-        }
-        else if (this.CanOutline(view) && (this.previewTransparent || this.HasBlankViewport(view)))
+        if (this.Design.IsRoot ? view.IsBorderlessContainerView()
+            : this.CanOutline(view) && (this.previewTransparent || this.HasBlankViewport(view)))
         {
             this.DrawBorderlessViewFrame(r.NewViewport);
         }
