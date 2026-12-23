@@ -30,26 +30,32 @@ internal class DesignerDialogTests : Tests
 
     [TestCase("Save", true)]
     [TestCase("Cancel", false)]
-    public void KeyBindingsResetRestoresDefaultsAndSaveRequiresConfirmation(string button, bool save)
+    public void ResetDisplaysDefaultShortcutsAndSaveRequiresConfirmation(string button, bool save)
     {
         var map = new KeyMap { Copy = "F8", Paste = "F9", RightClick = MouseFlags.LeftButtonClicked };
+        var defaults = new KeyMap { RightClick = map.RightClick };
         using var dialog = new KeyBindingsUI(App, map);
         OnOpen<KeyBindingsUI>(window =>
         {
             Click(window, "Reset");
+            var source = window.SubViews.OfType<TableView>().Single().Table!;
+            var rows = Enumerable.Range(0, source.Rows).ToDictionary(i => (string)source[i, 0]!, i => source[i, 1]);
+            Assert.That(rows[nameof(KeyMap.Copy)], Is.EqualTo(defaults.Copy));
+            Assert.That(rows[nameof(KeyMap.Paste)], Is.EqualTo(defaults.Paste));
             Click(window, button);
         });
 
         App.Run(dialog);
 
-        Assert.That(map, Is.EqualTo(new KeyMap { RightClick = MouseFlags.LeftButtonClicked }));
         Assert.That(dialog.Save, Is.EqualTo(save));
+        if (save)
+            Assert.That(map, Is.EqualTo(defaults));
     }
 
     [TestCase(KeyCode.F8)]
     [TestCase(KeyCode.Esc)]
     [TestCase(KeyCode.Delete)]
-    public void EditingShortcutChangesOnlySelectedCommand(KeyCode key)
+    public void SavingShortcutChangesOnlySelectedCommand(KeyCode key)
     {
         var map = new KeyMap();
         using var dialog = new KeyBindingsUI(App, map);
@@ -75,8 +81,10 @@ internal class DesignerDialogTests : Tests
             KeyCode.Delete => new Key(KeyCode.Null).ToString(),
             _ => new Key(key).ToString()
         };
-        Assert.That(map, Is.EqualTo(new KeyMap { Copy = expected }));
         Assert.That(source[row, 1], Is.EqualTo(expected));
+        Click(dialog, "Save");
+        Assert.That(dialog.Save, Is.True);
+        Assert.That(map, Is.EqualTo(new KeyMap { Copy = expected }));
     }
 
     [Test]
