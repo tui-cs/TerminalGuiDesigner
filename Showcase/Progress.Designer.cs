@@ -65,8 +65,8 @@ namespace Showcase {
             this.TextAlignment = Terminal.Gui.ViewBase.Alignment.Start;
             this.progressBar.Width = 57;
             this.progressBar.Height = 1;
-            this.progressBar.X = 1;
-            this.progressBar.Y = 3;
+            this.progressBar.X = 0;
+            this.progressBar.Y = 0;
             this.progressBar.Visible = true;
             this.progressBar.CanFocus = false;
             this.progressBar.ShadowStyle = null;
@@ -81,8 +81,8 @@ namespace Showcase {
             this.Add(this.progressBar);
             this.label.Width = Dim.Auto();
             this.label.Height = Dim.Auto();
-            this.label.X = 15;
-            this.label.Y = 4;
+            this.label.X = 14;
+            this.label.Y = 1;
             this.label.Visible = true;
             this.label.CanFocus = false;
             this.label.ShadowStyle = null;
@@ -92,8 +92,8 @@ namespace Showcase {
             this.Add(this.label);
             this.spinnerView.Width = 1;
             this.spinnerView.Height = 1;
-            this.spinnerView.X = 22;
-            this.spinnerView.Y = 6;
+            this.spinnerView.X = 21;
+            this.spinnerView.Y = 3;
             this.spinnerView.Visible = true;
             this.spinnerView.CanFocus = false;
             this.spinnerView.ShadowStyle = null;
@@ -105,8 +105,8 @@ namespace Showcase {
             this.Add(this.spinnerView);
             this.label3.Width = Dim.Auto();
             this.label3.Height = Dim.Auto();
-            this.label3.X = 25;
-            this.label3.Y = 6;
+            this.label3.X = 24;
+            this.label3.Y = 3;
             this.label3.Visible = true;
             this.label3.CanFocus = false;
             this.label3.ShadowStyle = null;
@@ -116,8 +116,8 @@ namespace Showcase {
             this.Add(this.label3);
             this.spinnerView2.Width = 1;
             this.spinnerView2.Height = 1;
-            this.spinnerView2.X = 22;
-            this.spinnerView2.Y = 7;
+            this.spinnerView2.X = 21;
+            this.spinnerView2.Y = 4;
             this.spinnerView2.Visible = true;
             this.spinnerView2.CanFocus = false;
             this.spinnerView2.ShadowStyle = null;
@@ -129,8 +129,8 @@ namespace Showcase {
             this.Add(this.spinnerView2);
             this.label4.Width = Dim.Auto();
             this.label4.Height = Dim.Auto();
-            this.label4.X = 25;
-            this.label4.Y = 7;
+            this.label4.X = 24;
+            this.label4.Y = 4;
             this.label4.Visible = true;
             this.label4.CanFocus = false;
             this.label4.ShadowStyle = null;
@@ -140,8 +140,8 @@ namespace Showcase {
             this.Add(this.label4);
             this.spinnerView3.Width = 16;
             this.spinnerView3.Height = 1;
-            this.spinnerView3.X = 7;
-            this.spinnerView3.Y = 8;
+            this.spinnerView3.X = 6;
+            this.spinnerView3.Y = 5;
             this.spinnerView3.Visible = true;
             this.spinnerView3.CanFocus = false;
             this.spinnerView3.ShadowStyle = null;
@@ -153,8 +153,8 @@ namespace Showcase {
             this.Add(this.spinnerView3);
             this.label5.Width = Dim.Auto();
             this.label5.Height = Dim.Auto();
-            this.label5.X = 25;
-            this.label5.Y = 8;
+            this.label5.X = 24;
+            this.label5.Y = 5;
             this.label5.Visible = true;
             this.label5.CanFocus = false;
             this.label5.ShadowStyle = null;
@@ -164,8 +164,8 @@ namespace Showcase {
             this.Add(this.label5);
             this.label2.Width = Dim.Auto();
             this.label2.Height = Dim.Auto();
-            this.label2.X = 10;
-            this.label2.Y = 10;
+            this.label2.X = 9;
+            this.label2.Y = 7;
             this.label2.Visible = true;
             this.label2.CanFocus = false;
             this.label2.ShadowStyle = null;
@@ -181,7 +181,7 @@ namespace Showcase {
             this.label6.CanFocus = false;
             this.label6.ShadowStyle = null;
             this.label6.Data = "label6";
-            this.label6.Text = "Spinner styles by https://github.com/Nutzzz";
+            this.label6.Text = "Spinner styles adapted https://github.com/sindresorhus/cli-spinners";
             this.label6.TextAlignment = Terminal.Gui.ViewBase.Alignment.Start;
             this.Add(this.label6);
         }
