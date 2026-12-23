@@ -106,14 +106,17 @@ public class ResizeOperation : Operation
         // update width, the +1 comes because we want to include the cursor location in the Width.
         // e.g. resize bounds 0,0 to 1,1 means we want a width/height of 2
 
-        if (this.BeingResized.PreventHeightChanges)
+        var prop = this.BeingResized.GetDesignableProperty("Height");
+
+        if(prop == null)
         {
+            // View does not support designing its height
             return;
         }
 
         if (this.BeingResized.View.Y.IsAbsolute(out var y) && this.BeingResized.View.Height.IsAbsolute())
         {
-            this.BeingResized.GetDesignableProperty("Height")?.SetValue(Math.Max(1, this.DestinationY + 1 - y));
+            prop.SetValue(Math.Max(1, this.DestinationY + 1 - y));
         }
     }
 
