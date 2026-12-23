@@ -100,8 +100,10 @@ public class EditDialog : Window
         // user wants to give us a new value for this property
         if (ValueFactory.GetNewValue(app, design, p, p.GetValue(), out object? newValue))
         {
-            return OperationManager.Instance.Do(
+            OperationManager.Instance.Do(
                 new SetPropertyOperation(app, design, p, oldValue, newValue));
+
+            return true;
         }
 
         return false;

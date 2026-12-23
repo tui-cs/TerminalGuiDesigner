@@ -2,7 +2,6 @@ using System.Reflection;
 using Terminal.Gui;
 using Terminal.Gui.App;
 using Terminal.Gui.ViewBase;
-using Terminal.Gui.Views;
 using TerminalGuiDesigner.ToCode;
 using TerminalGuiDesigner.UI.Windows;
 
@@ -171,14 +170,6 @@ public class SetPropertyOperation : Operation
             {
                 return false;
             }
-        }
-
-        // Check the whole selection before changing any selector.
-        if (this.mementos.Any(m => !OptionValuesProperty.CountsMatch(m.Property, this.NewValue)))
-        {
-            MessageBox.ErrorQuery(App, "Option count mismatch",
-                "Enter one value per label. Clear Values before changing the number of labels.", "Ok");
-            return false;
         }
 
         foreach (var m in this.mementos)

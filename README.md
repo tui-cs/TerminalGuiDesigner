@@ -204,7 +204,7 @@ italics are experimental and require passing the `-e` flag when starting applica
     - [ ] Copy/Paste preserve menu entries
   - [x] ProgressBar
   - [x] OptionSelector
-    - [x] Edit `Labels` and `Values`. Enter one integer per label, one per line. Clear `Values` to restore automatic numbering from zero before changing the number of labels.
+    - [x] Open `Options` in the Array Editor to add, edit, delete or reorder labels and their integer values together. Leave all values blank for automatic numbering from zero.
   - [ ] [SplitContainer](https://github.com/tui-cs/Terminal.Gui/pull/2258) (Unreleased)
     - [ ] Copy/Paste preserve split content panels
   - [x] StatusBar

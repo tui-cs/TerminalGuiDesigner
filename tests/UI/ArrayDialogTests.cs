@@ -23,60 +23,6 @@ internal class ArrayDialogTests : Tests
     }
 
     [Test]
-    public void OptionValuesCanBeEditedUndoneAndRedone()
-    {
-        using var selector = ViewFactory.Create<OptionSelector>();
-        var design = new Design(App, new SourceCodeFile("Options.cs"), "options", selector);
-        var property = design.GetDesignableProperty(nameof(OptionSelector.Values))!;
-        Assert.That(property.GetValue(), Is.EqualTo(new[] { 0, 1 }));
-
-        Edit("3\n-4");
-        Assert.That(EditDialog.SetPropertyToNewValue(App, design, property, property.GetValue()), Is.True);
-        Assert.That(selector.Values, Is.EqualTo(new[] { 3, -4 }));
-        OperationManager.Instance.Undo();
-        Assert.That(selector.Values, Is.EqualTo(new[] { 0, 1 }));
-        OperationManager.Instance.Redo();
-        Assert.That(selector.Values, Is.EqualTo(new[] { 3, -4 }));
-    }
-
-    [Test]
-    public void ClearingCustomValuesRestoresAutomaticNumbering()
-    {
-        using var selector = ViewFactory.Create<OptionSelector>();
-        selector.Values = new[] { 3, -4 };
-        var design = new Design(App, new SourceCodeFile("Options.cs"), "options", selector);
-        var property = design.GetDesignableProperty(nameof(OptionSelector.Values))!;
-        Edit(string.Empty);
-        Assert.That(EditDialog.SetPropertyToNewValue(App, design, property, property.GetValue()), Is.True);
-        selector.Labels = ["One", "Two", "Three"];
-        Assert.That(selector.Values, Is.EqualTo(new[] { 0, 1, 2 }));
-    }
-
-    [TestCase(nameof(OptionSelector.Values))]
-    [TestCase(nameof(OptionSelector.Labels))]
-    public void MismatchedOptionCountsLeaveSelectorUnchanged(string name)
-    {
-        using var selector = ViewFactory.Create<OptionSelector>();
-        selector.Values = new[] { 3, -4 };
-        var design = new Design(App, new SourceCodeFile("Options.cs"), "options", selector);
-        var property = design.GetDesignableProperty(name)!;
-        Edit("5");
-        App.AddTimeout(TimeSpan.FromMilliseconds(20), () =>
-        {
-            if (App.TopRunnableView?.Title != "Option count mismatch")
-                return true;
-
-            App.Keyboard.RaiseKeyDownEvent(Key.Enter);
-            return false;
-        });
-
-        Assert.That(EditDialog.SetPropertyToNewValue(App, design, property, property.GetValue()), Is.False);
-        Assert.That(selector.Values, Is.EqualTo(new[] { 3, -4 }));
-        Assert.That(selector.Labels, Has.Count.EqualTo(2));
-        Assert.That(OperationManager.Instance.UndoStackSize, Is.Zero);
-    }
-
-    [Test]
     public void IntegerLinesReplaceOriginalValues()
     {
         var original = new[] { 1, 2 };
