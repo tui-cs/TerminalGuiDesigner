@@ -68,6 +68,13 @@ public class Design
         this.View = view;
         this.SourceCode = sourceCode;
         this.FieldName = fieldName;
+        
+        // Single-row controls must retain their height
+        if (view is ProgressBar or TextField or TextValidateField or SpinnerView
+            || view.GetType().IsGenericType(typeof(NumericUpDown<>)))
+        {
+            PreventHeightChanges = true;
+        }
 
         this.designableProperties = new List<Property>(this.LoadDesignableProperties());
         this.State = new DesignState(this);
@@ -123,6 +130,11 @@ public class Design
     /// it has no distinguishable visible border.
     /// </summary>
     public bool IsBorderlessContainerView => this.View.IsBorderlessContainerView();
+
+    /// <summary>
+    /// The view has an enforced Height that should not be changed by user
+    /// </summary>
+    public bool PreventHeightChanges { get; private set; }
 
     /// <summary>
     /// Returns the named <see cref="Property"/> if designing is supported for it
@@ -635,7 +647,11 @@ public class Design
         var isGenericType = viewType.IsGenericType;
 
         yield return this.CreateProperty(nameof(this.View.Width));
-        yield return this.CreateProperty(nameof(this.View.Height));
+
+        if(!PreventHeightChanges)
+        {
+            yield return this.CreateProperty(nameof(this.View.Height));
+        }
 
         yield return this.CreateProperty(nameof(this.View.X));
         yield return this.CreateProperty(nameof(this.View.Y));

@@ -103,15 +103,15 @@ public class ResizeOperation : Operation
 
     private void SetHeight()
     {
-        // Single-row controls must retain their height even when the pointer moves vertically.
-        View view = this.BeingResized.View;
-        if (view is ProgressBar or TextField or TextValidateField or SpinnerView
-            || view.GetType().IsGenericType(typeof(NumericUpDown<>)))
+        // update width, the +1 comes because we want to include the cursor location in the Width.
+        // e.g. resize bounds 0,0 to 1,1 means we want a width/height of 2
+
+        if (this.BeingResized.PreventHeightChanges)
         {
             return;
         }
 
-        if (view.Y.IsAbsolute(out var y) && view.Height.IsAbsolute())
+        if (this.BeingResized.View.Y.IsAbsolute(out var y) && this.BeingResized.View.Height.IsAbsolute())
         {
             this.BeingResized.GetDesignableProperty("Height")?.SetValue(Math.Max(1, this.DestinationY + 1 - y));
         }
