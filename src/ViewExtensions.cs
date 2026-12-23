@@ -239,6 +239,14 @@ public static class ViewExtensions
     }
 
     /// <summary>
+    /// The view is of a Type that should have enforced Width that should not be changed by user
+    /// </summary>
+    public static bool IsFixedWidthView(this View view)
+    {
+        return view is SpinnerView;
+    }
+
+    /// <summary>
     /// Finds the deepest view at <paramref name="m"/> screen coordinates.
     /// </summary>
     /// <param name="w">Any <see cref="View"/> which is visible and mounted below

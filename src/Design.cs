@@ -634,7 +634,10 @@ public class Design
         var viewType = this.View.GetType();
         var isGenericType = viewType.IsGenericType;
 
-        yield return this.CreateProperty(nameof(this.View.Width));
+        if(!View.IsFixedWidthView())
+        {
+            yield return this.CreateProperty(nameof(this.View.Width));
+        }
 
         if(!View.IsFixedHeightView())
         {

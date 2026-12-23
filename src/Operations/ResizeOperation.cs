@@ -98,7 +98,13 @@ public class ResizeOperation : Operation
         this.SetWidth();
         this.SetHeight();
 
-        return this.BeingResized.View.Width != this.OriginalWidth || this.BeingResized.View.Height != this.OriginalHeight;
+        return DimensionsHaveActuallyChanged();
+    }
+
+    private bool DimensionsHaveActuallyChanged()
+    {
+        return this.BeingResized.View.Width != this.OriginalWidth || 
+            this.BeingResized.View.Height != this.OriginalHeight;
     }
 
     private void SetHeight()
@@ -122,11 +128,17 @@ public class ResizeOperation : Operation
 
     private void SetWidth()
     {
-        // The spinner style determines the width of its frames.
-        View view = this.BeingResized.View;
-        if (view is not SpinnerView && view.X.IsAbsolute(out var x) && view.Width.IsAbsolute())
+        var prop = this.BeingResized.GetDesignableProperty("Width");
+
+        if (prop == null)
         {
-            this.BeingResized.GetDesignableProperty("Width")?.SetValue(Math.Max(1, this.DestinationX + 1 - x));
+            // View does not support designing its width
+            return;
+        }
+
+        if (this.BeingResized.View.X.IsAbsolute(out var x) && this.BeingResized.View.Width.IsAbsolute())
+        {
+            prop.SetValue(Math.Max(1, this.DestinationX + 1 - x));
         }
     }
 }
