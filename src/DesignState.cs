@@ -26,6 +26,19 @@ public class DesignState
         this.Design = design;
         this.Design.View.DrawComplete += this.DrawContentComplete;
         this.Design.View.HasFocusChanged += this.Enter;
+
+        if (design.View is Terminal.Gui.Editor.Editor editor &&
+            !editor.ViewportSettings.HasFlag(ViewportSettingsFlags.Transparent))
+        {
+            // Selection applies a temporary scheme. Let underlying views show through the outline.
+            void UpdatePreview() => editor.ViewportSettings = this.ShowEditorOutline
+                ? editor.ViewportSettings | ViewportSettingsFlags.Transparent
+                : editor.ViewportSettings & ~ViewportSettingsFlags.Transparent;
+
+            editor.SchemeChanged += (_, _) => UpdatePreview();
+            editor.ContentChanged += (_, _) => UpdatePreview();
+            UpdatePreview();
+        }
     }
 
     /// <summary>
@@ -56,8 +69,16 @@ public class DesignState
         }
     }
 
+    private bool ShowEditorOutline => this.Design.View is Terminal.Gui.Editor.Editor { Document: null or { TextLength: 0 } }
+        && SelectionManager.Instance.GetSingleSelectionOrNull() != this.Design;
+
     private void DrawContentComplete(object? sender, DrawEventArgs r)
     {
+        if (Editor.ShowBorders && this.ShowEditorOutline)
+        {
+            this.DrawBorderlessViewFrame(r.NewViewport);
+        }
+
         if (this.Design.View.IsBorderlessContainerView() && Editor.ShowBorders)
         {
             this.DrawBorderlessViewFrame(r.NewViewport);
