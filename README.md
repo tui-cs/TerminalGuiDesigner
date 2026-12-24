@@ -43,6 +43,24 @@ cd src
 dotnet run
 ```
 
+### Test coverage
+
+Open a completed [build run](https://github.com/tui-cs/TerminalGuiDesigner/actions/workflows/build.yml),
+download **coverage-report** under **Artifacts**, and extract the entire archive.
+Open `index.html` in a browser and select a class to see uncovered lines and branches.
+Coverage includes the TerminalGuiDesigner assembly, including its UI, and excludes Showcase and the tests.
+
+To generate the same report locally, run these commands from the repository root.
+Use a fresh results directory for each run so that only one OpenCover file is processed.
+
+```sh
+dotnet build src/TerminalGuiDesigner.sln --configuration Debug
+dotnet test tests/UnitTests.csproj --no-build --collect:"XPlat Code Coverage" --settings tests/coverlet.runsettings --results-directory tests/TestResults/coverage
+dotnet msbuild tests/UnitTests.csproj -t:CoverageReport -p:TargetFramework=net11.0 -p:CoverageResults=TestResults/coverage
+```
+
+Open `tests/TestResults/coverage/html/index.html`.
+
 ### Usage
 ------------------
 Install the dotnet sdk and create a new console application with references to Terminal.Gui.  Install the TerminalGuiDesigner and create a new dialog:

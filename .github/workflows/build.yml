@@ -18,14 +18,26 @@ jobs:
       - name: Setup .NET
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: '10.0.x'
+          dotnet-version: '11.0.x'
 
       - name: Build
-        run: cd src && dotnet build
+        run: dotnet build src/TerminalGuiDesigner.sln --configuration Debug
 
       - name: Test
-        run: |
-          cd tests && dotnet test --configuration Debug --verbosity normal --collect:'XPlat Code Coverage' --settings coverlet.runsettings
+        run: >-
+          dotnet test tests/UnitTests.csproj --configuration Debug --no-build --verbosity normal
+          --collect:"XPlat Code Coverage" --settings tests/coverlet.runsettings
+          --results-directory tests/TestResults
+
+      - name: Generate HTML coverage report
+        run: dotnet msbuild tests/UnitTests.csproj -t:CoverageReport -p:TargetFramework=net11.0
+
+      - name: Upload HTML coverage report
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage-report
+          path: tests/TestResults/html/
+          if-no-files-found: error
 
       - name: Move test results to accessible directory
         run: |
