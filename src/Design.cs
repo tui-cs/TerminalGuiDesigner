@@ -69,7 +69,7 @@ public class Design
         this.View = view;
         this.SourceCode = sourceCode;
         this.FieldName = fieldName;
-
+      
         this.designableProperties = new List<Property>(this.LoadDesignableProperties());
         this.State = new DesignState(this);
     }
@@ -224,6 +224,12 @@ public class Design
         {
             // prevent control from responding to events
             tf.MouseEvent += (s,e)=>this.SuppressNativeClickEvents(s,e);
+        }
+
+        if (subView is ProgressBar bar)
+        {
+            // Select the bar without activating it, which cycles its style.
+            bar.MouseEvent += (s, e) => this.SuppressNativeClickEvents(s, e, true);
         }
 
         if (subView is Button btn)
@@ -633,8 +639,15 @@ public class Design
         var viewType = this.View.GetType();
         var isGenericType = viewType.IsGenericType;
 
-        yield return this.CreateProperty(nameof(this.View.Width));
-        yield return this.CreateProperty(nameof(this.View.Height));
+        if(!View.IsFixedWidthView())
+        {
+            yield return this.CreateProperty(nameof(this.View.Width));
+        }
+
+        if(!View.IsFixedHeightView())
+        {
+            yield return this.CreateProperty(nameof(this.View.Height));
+        }
 
         yield return this.CreateProperty(nameof(this.View.X));
         yield return this.CreateProperty(nameof(this.View.Y));

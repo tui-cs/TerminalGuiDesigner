@@ -238,10 +238,7 @@ public class BigListBox<T>
             lock (this.taskCancellationLock)
             {
                 var oldSelected = this.listView.SelectedItem;
-                this.listView.SetSource(
-                    new ObservableCollection<T?>(
-                        this.collection.Select(l=>l.Object)
-                        ));
+                this.listView.SetSource(new ObservableCollection<ListViewObject<T>>(this.collection));
 
                 if (oldSelected < this.collection.Count)
                 {

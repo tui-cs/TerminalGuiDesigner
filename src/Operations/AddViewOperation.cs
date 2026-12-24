@@ -139,6 +139,12 @@ public class AddViewOperation : Operation
             return "Null";
         }
 
+
+        if(t.Name == "Editor")
+        {
+            return "Editor (Requires Terminal.Gui.Editor nuget package)";
+        }
+
         return t.Name.Replace("`1", "<T>");
     }
 

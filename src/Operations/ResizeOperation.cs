@@ -1,11 +1,12 @@
 ﻿using Terminal.Gui;
 using Terminal.Gui.App;
 using Terminal.Gui.ViewBase;
+using Terminal.Gui.Views;
 
 namespace TerminalGuiDesigner.Operations;
 
 /// <summary>
-/// Allows the user to resize a control by dragging from the bottom left corner
+/// Allows the user to resize a control by dragging from the bottom right corner
 /// to a new location.
 /// </summary>
 public class ResizeOperation : Operation
@@ -92,27 +93,52 @@ public class ResizeOperation : Operation
     /// <inheritdoc/>
     protected override bool DoImpl()
     {
+        // SetWidth and SetHeight add 1 to include the cell under the cursor.
+        // For example, resizing from (0, 0) to (1, 1) produces a 2 × 2 view when both dimensions are resizable.
         this.SetWidth();
         this.SetHeight();
 
-        return true;
+        return DimensionsHaveActuallyChanged();
+    }
+
+    private bool DimensionsHaveActuallyChanged()
+    {
+        return this.BeingResized.View.Width != this.OriginalWidth || 
+            this.BeingResized.View.Height != this.OriginalHeight;
     }
 
     private void SetHeight()
     {
         // update width, the +1 comes because we want to include the cursor location in the Width.
         // e.g. resize bounds 0,0 to 1,1 means we want a width/height of 2
+
+        var prop = this.BeingResized.GetDesignableProperty("Height");
+
+        if(prop == null)
+        {
+            // View does not support designing its height
+            return;
+        }
+
         if (this.BeingResized.View.Y.IsAbsolute(out var y) && this.BeingResized.View.Height.IsAbsolute())
         {
-            this.BeingResized.GetDesignableProperty("Height")?.SetValue(Math.Max(1, this.DestinationY + 1 - y));
+            prop.SetValue(Math.Max(1, this.DestinationY + 1 - y));
         }
     }
 
     private void SetWidth()
     {
+        var prop = this.BeingResized.GetDesignableProperty("Width");
+
+        if (prop == null)
+        {
+            // View does not support designing its width
+            return;
+        }
+
         if (this.BeingResized.View.X.IsAbsolute(out var x) && this.BeingResized.View.Width.IsAbsolute())
         {
-            this.BeingResized.GetDesignableProperty("Width")?.SetValue(Math.Max(1, this.DestinationX + 1 - x));
+            prop.SetValue(Math.Max(1, this.DestinationX + 1 - x));
         }
     }
 }

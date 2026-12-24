@@ -19,7 +19,8 @@ namespace Showcase
                 typeof(Ranges),
                 typeof(Numbers),
                 typeof(Lists),
-                typeof(TablesAndGraphs)
+                typeof(TablesAndGraphs),
+                typeof(Progress)
                 ];
 
             using (var app = Application.Create())
