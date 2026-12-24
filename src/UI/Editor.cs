@@ -1467,9 +1467,6 @@ public class Editor : Runnable, IErrorReporter
 
     private void LoadDesign(FileInfo file, string action, SourceCodeFile source)
     {
-        OperationManager.Instance.ClearUndoRedo();
-        SelectionManager.Instance.Clear();
-
         using var dialog = new LoadingDialog(file);
         var task = Task.Run(() =>
         {
@@ -1525,6 +1522,12 @@ public class Editor : Runnable, IErrorReporter
     {
         app.Invoke(() =>
         {
+            // Keep the active design's state until its replacement is ready.
+            // Open can run while shortcut handling has locked the selection.
+            SelectionManager.Instance.Clear(respectLock: false);
+            OperationManager.Instance.ClearUndoRedo();
+            this.LastSavedOperation = null;
+
             // remove the old view
             if (this.viewBeingEdited != null)
             {
