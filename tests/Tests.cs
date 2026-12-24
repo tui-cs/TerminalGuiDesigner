@@ -21,7 +21,8 @@ public class FakeApplicationFactory
         CancellationTokenSource hardStopTokenSource = new CancellationTokenSource();
         AnsiInput ansiInput = new AnsiInput();
         ansiInput.ExternalCancellationTokenSource = hardStopTokenSource;
-        AnsiOutput output = new();
+        // Keep the in-memory screen, but avoid blocking on stdout in headless test runs.
+        AnsiOutput output = new(_ => true);
         output.SetSize(80, 25);
 
         SizeMonitorImpl sizeMonitor = new(output);
@@ -58,7 +59,6 @@ internal class FakeApplicationLifecycle(IApplication? app, CancellationTokenSour
 }
 
 
-[RequiresThread]
 public class Tests
 {
     private MouseManager mm;
