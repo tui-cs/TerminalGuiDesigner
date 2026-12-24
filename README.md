@@ -104,7 +104,19 @@ The designer is built to be robust and has top level catch blocks but if you are
 
 ### Keybindings & Controls
 ----------------
-You can change keybindings by copying [Keys.yaml](https://raw.githubusercontent.com/tznind/TerminalGuiDesigner/main/src/Keys.yaml) into your current directory.
+To customize the default shortcuts, copy [Keys.yaml](src/Keys.yaml) into your current directory and edit it.
+
+#### Selecting and moving views
+
+- Click a view to select it and give it focus. Drag it to move it. **F3** toggles mouse dragging.
+- Drag from empty space in a container to draw a selection box. A view is selected if the box overlaps any part of its frame, even if it covers only a blank part of an `Editor`.
+- Drag a selected view to move the group. Click empty space to clear the selection.
+
+The designer draws a dotted outline around blank, borderless controls that blend into their parent's background. Click inside an outline to select the control. A `╬` in the lower-right corner marks a control in a group selection.
+
+With outlines enabled, an empty `Label`, `TextField`, or `Editor` can reveal controls underneath it. Selecting it alone restores its normal appearance. **Ctrl+B** toggles the outlines and this preview without changing the generated view.
+
+#### Editing menus
 
 To edit MenuBar items use the following controls
 
@@ -161,7 +173,7 @@ italics are experimental and require passing the `-e` flag when starting applica
   - [x] Prevent deleting views where other Views hold RelativeTo dependencies
   - [x] Write out dependant views to `InitializeComponent` before dependers
   - [x] Order Multi Delete operations to delete dependers before dependants
-- [x] Mutli select
+- [x] Multi-select
   - [x] Multi delete
   - [x] Multi keyboard move
   - [x] Multi mouse drag move

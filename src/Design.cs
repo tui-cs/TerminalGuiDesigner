@@ -71,6 +71,12 @@ public class Design
       
         this.designableProperties = new List<Property>(this.LoadDesignableProperties());
         this.State = new DesignState(this);
+
+        // Root views never pass through CreateSubControlDesign.
+        if (this.IsRoot)
+        {
+            this.RegisterPreviewEvents();
+        }
     }
 
     /// <summary>
@@ -274,8 +280,15 @@ public class Design
             v.MouseEvent += (s, e) => this.SuppressNativeClickEvents(s, e, true);
         }
         
-        var d = new Design(App, this.SourceCode, name, subView);
-        return d;
+        var child = new Design(App, this.SourceCode, name, subView);
+        child.RegisterPreviewEvents();
+        return child;
+    }
+
+    private void RegisterPreviewEvents()
+    {
+        this.View.DrawingSubViews += this.State.PrepareChildPreviews;
+        this.View.DrawComplete += this.State.DrawContentComplete;
     }
 
     /// <summary>

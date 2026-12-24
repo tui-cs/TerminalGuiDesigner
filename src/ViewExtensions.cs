@@ -15,9 +15,16 @@ namespace TerminalGuiDesigner;
 public static class ViewExtensions
 {
     public static View? FindDeepestView(IApplication app, Point screenPoint)
+        => FindDeepestView(app, screenPoint, Array.Empty<View>());
+
+    private static View? FindDeepestView(IApplication app, Point screenPoint, View[] ignoring)
     {
-        return View.GetViewsAtLocation(app.TopRunnableView, screenPoint).LastOrDefault(v=> v!= null);
+        // Hiding the dragged view would transfer focus and selection to another control.
+        return View.GetViewsAtLocation(app.TopRunnableView, screenPoint)
+            .LastOrDefault(candidate => candidate != null &&
+                !ignoring.Any(view => View.IsInHierarchy(view, candidate, includeAdornments: true)));
     }
+
     /// <summary>
     /// Returns the sub-views of <paramref name="v"/> skipping out any
     /// public views used by the Terminal.Gui API e.g. the 'ContentView'
@@ -259,15 +266,7 @@ public static class ViewExtensions
     /// <returns>The <see cref="View"/> at the given screen location or null if none found.</returns>
     public static View? HitTest(this View w, IApplication app, Mouse m, out bool isBorder, out bool isLowerRight, params View[] ignoring)
     {
-        // hide the views while we perform the hit test
-        foreach (View v in ignoring)
-        {
-            v.Visible = false;
-        }
-
-        var hit = ViewExtensions.FindDeepestView(app, m.Position ?? Point.Empty);
-
-        hit = UnpackHitView(hit);
+        var hit = UnpackHitView(FindDeepestView(app, m.Position ?? Point.Empty, ignoring));
 
         int resizeBoxArea = 2;
 
@@ -297,12 +296,6 @@ public static class ViewExtensions
             isBorder = false;
         }
 
-        // hide the views while we perform the hit test
-        foreach (View v in ignoring)
-        {
-            v.Visible = true;
-        }
-        
         return hit is AdornmentView a ? a.SuperView : hit;
     }
 
@@ -340,15 +333,11 @@ public static class ViewExtensions
     /// </summary>
     /// <param name="v"><see cref="View"/> whose bounds will be intersected with <paramref name="screenRect"/>.</param>
     /// <param name="screenRect"><see cref="Rectangle"/> to intersect with <paramref name="v"/>.</param>
-    /// <returns>True if the client area intersects.</returns>
+    /// <returns>True if any part of the view's frame intersects the selection.</returns>
     public static bool IntersectsScreenRect(this View v, Rectangle screenRect)
     {
-        // TODO: maybe this should use Frame instead? Currently this will not let you drag box
-        // selection over the border of a container to select it (e.g. FrameView).
-        var p0 = v.ContentToScreen(new Point(0, 0));
-        var p1 = v.ContentToScreen(new Point(v.GetContentSize().Width, v.GetContentSize().Height));
-
-        return Rectangle.FromLTRB(p0.X, p0.Y, p1.X, p1.Y).IntersectsWith(screenRect);
+        // A document can be smaller or larger than the control the user is selecting.
+        return v.FrameToScreen().IntersectsWith(screenRect);
     }
 
     /// <summary>
