@@ -25,6 +25,7 @@ public class CompositeOperation : Operation
     /// </para>
     /// </summary>
     /// <param name="operations">All operations to perform in <see cref="Operation.Do"/>.</param>
+    /// <param name="app">The current application.</param>
     public CompositeOperation(IApplication app, params Operation[] operations):base(app)
     {
         this.operations = operations;

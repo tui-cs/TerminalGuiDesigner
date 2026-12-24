@@ -24,7 +24,7 @@ internal class AddViewOperationTests : Tests
     {
         var d = Get10By10View();
 
-        var instance = ViewFactory.Create( candidateType );
+        var instance = ViewFactory.CreateForType( candidateType );
         const string instanceFieldName = "blah";
         var op = new AddViewOperation(App, instance, d, instanceFieldName );
         Assert.That( op.Do, Throws.Nothing );
@@ -37,7 +37,7 @@ internal class AddViewOperationTests : Tests
 
         var theOnlySubView = SubViews[ 0 ];
         Assert.That( theOnlySubView, Is.SameAs( instance ) );
-        Assert.That( ( (Design)theOnlySubView.Data ).FieldName, Is.EqualTo( instanceFieldName ) );
+        Assert.That( GetDesign(theOnlySubView).FieldName, Is.EqualTo( instanceFieldName ) );
     }
 
     [Test]
@@ -67,7 +67,7 @@ internal class AddViewOperationTests : Tests
             Assert.That( lastSubview, Is.SameAs( instance ) );
 
             string expectedFieldName = operationNumber == 1 ? baseName : $"{baseName}{operationNumber}";
-            Assert.That( ( (Design)lastSubview.Data ).FieldName,
+            Assert.That( GetDesign(lastSubview).FieldName,
                          Is.EqualTo( expectedFieldName ) );
         }
     }
@@ -77,7 +77,7 @@ internal class AddViewOperationTests : Tests
     {
         using var windowIn = RoundTrip<Runnable, Window>(( d, v ) =>
         {
-            var instance = ViewFactory.Create( type );
+            var instance = ViewFactory.CreateForType( type );
             var op = new AddViewOperation(App, instance, d, "blah" );
             op.Do( );
         }, out _ );
@@ -100,7 +100,7 @@ internal class AddViewOperationTests : Tests
         {
             var before = d.View.SubViews.ToArray();
             snapshots.Push( before );
-            var instance = ViewFactory.Create(type);
+            var instance = ViewFactory.CreateForType(type);
             var op = new AddViewOperation(App, instance, d, "blah");
             OperationManager.Instance.Do( op );
 

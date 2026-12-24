@@ -14,6 +14,7 @@ namespace TerminalGuiDesigner;
 /// </summary>
 public static class ViewExtensions
 {
+    /// <summary>Finds the deepest view at a screen position.</summary>
     public static View? FindDeepestView(IApplication app, Point screenPoint)
     {
         return View.GetViewsAtLocation(app.TopRunnableView, screenPoint).LastOrDefault(v=> v!= null);
@@ -23,7 +24,6 @@ public static class ViewExtensions
     /// public views used by the Terminal.Gui API e.g. the 'ContentView'
     /// invisible sub view of the 'Window' class.
     /// <para>
-    /// Also unpacks Tabs in a <see cref="TabView"/>> to return all of those too.
     /// </para>
     /// </summary>
     /// <param name="v"><see cref="View"/> whose children you want to find.</param>
@@ -139,7 +139,7 @@ public static class ViewExtensions
     /// <param name="view">The <see cref="View"/> you want the nearest <see cref="Design"/> to.</param>
     /// <returns><see cref="Design"/> associated with <paramref name="view"/> or its
     /// closest designed parent.</returns>
-    public static Design? GetNearestDesign(this View view)
+    public static Design? GetNearestDesign(this View? view)
     {
         if (view is null)
         {
@@ -162,7 +162,7 @@ public static class ViewExtensions
     /// <param name="v">The <see cref="View"/> you want to find parent container of.</param>
     /// <returns>Wrapper for the nearest parental <see cref="View"/> that user added
     /// (i.e. not a Terminal.Gui internal artifact) view.</returns>
-    public static Design? GetNearestContainerDesign(this View v)
+    public static Design? GetNearestContainerDesign(this View? v)
     {
         var d = GetNearestDesign(v);
 
@@ -250,7 +250,7 @@ public static class ViewExtensions
     /// Finds the deepest view at <paramref name="m"/> screen coordinates.
     /// </summary>
     /// <param name="w">Any <see cref="View"/> which is visible and mounted below
-    /// <see cref="Application.Top"/>.</param>
+    /// <see cref="IApplication.TopRunnableView"/>.</param>
     /// <param name="m">Screen coordinates.</param>
     /// <param name="isBorder">True if the click lands on the border of the returned <see cref="View"/>.</param>
     /// <param name="isLowerRight">True if the click lands in the lower right of the returned <see cref="View"/>.</param>
@@ -309,7 +309,7 @@ public static class ViewExtensions
 
     /// <summary>
     /// <para>
-    /// Sometimes <see cref="View.GetViewsUnderMouse"/> returns what the library considers
+    /// Sometimes hit testing returns what the library considers
     /// the clicked View rather than what the user would expect.  For example clicking in
     /// the <see cref="Border"/> area of a <see cref="View"/>.
     /// </para>
@@ -477,7 +477,7 @@ public static class ViewExtensions
     /// </summary>
     /// <param name="v"></param>
     /// <returns></returns>
-    public static View? GetAdornmentParent(this View v)
+    public static View? GetAdornmentParent(this View? v)
     {
         while (v != null)
         {
@@ -492,6 +492,7 @@ public static class ViewExtensions
         return null;
     }
 
+    /// <summary>Removes the specified command from a view.</summary>
     public static void RemoveCommand(this View v,Command c)
     {
         var commands = typeof(View).GetField("_commandImplementations", BindingFlags.NonPublic | BindingFlags.Instance)?.GetValue(v)

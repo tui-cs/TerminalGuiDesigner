@@ -105,6 +105,7 @@ public class Editor : Runnable, IErrorReporter
         this.BuildRootMenu();
     }
 
+    [System.Diagnostics.CodeAnalysis.MemberNotNull(nameof(keyMap))]
     private void LoadKeyMap()
     {
         _keymapPath = Path.Combine(
@@ -362,7 +363,7 @@ public class Editor : Runnable, IErrorReporter
     {
         var r = base.OnDrawingContent(context);
 
-        if (viewBeingEdited != null || app.TopRunnable is FileDialog)
+        if (rootCommandsListView == null || viewBeingEdited != null || app.TopRunnable is FileDialog)
         {
             return true;
         }
@@ -453,7 +454,7 @@ public class Editor : Runnable, IErrorReporter
                 int y = inArea.Y + inArea.Height / 2 - 1; // Center the title vertically
 
                 var colorAtPoint = fill.GetColor(new Point(x, y));
-                Driver.SetAttribute(new Attribute(new Color(colorAtPoint), new Color(Color.Black)));
+                SetAttribute(new Attribute(new Color(colorAtPoint), new Color(Color.Black)));
                 this.AddRune(x, y, (Rune)simpleTitle[i]);
             }
 
@@ -464,7 +465,7 @@ public class Editor : Runnable, IErrorReporter
                 int y = inArea.Y + inArea.Height / 2; // Line below the title
 
                 var colorAtPoint = fill.GetColor(new Point(x, y));
-                Driver.SetAttribute(new Attribute(new Color(colorAtPoint), new Color(Color.Black)));
+                SetAttribute(new Attribute(new Color(colorAtPoint), new Color(Color.Black)));
                 this.AddRune(x, y, (Rune)versionLine[i]);
             }
         }
@@ -501,7 +502,7 @@ public class Editor : Runnable, IErrorReporter
                     int y = artStartY + i;
 
                     var colorAtPoint = fill.GetColor(new Point(x, y));
-                    Driver.SetAttribute(new Attribute(new Color(colorAtPoint), new Color(Color.Black)));
+                    SetAttribute(new Attribute(new Color(colorAtPoint), new Color(Color.Black)));
                     this.AddRune(x, y, (Rune)line[j]);
                 }
             }
@@ -516,7 +517,7 @@ public class Editor : Runnable, IErrorReporter
                 int y = versionLineY;
 
                 var colorAtPoint = fill.GetColor(new Point(x, y));
-                Driver.SetAttribute(new Attribute(new Color(colorAtPoint), new Color(Color.Black)));
+                SetAttribute(new Attribute(new Color(colorAtPoint), new Color(Color.Black)));
                 this.AddRune(x, y, (Rune)versionLine[i]);
             }
 
@@ -535,7 +536,7 @@ public class Editor : Runnable, IErrorReporter
                 int y = logLineY;
 
                 var colorAtPoint = fill.GetColor(new Point(x, y));
-                Driver.SetAttribute(new Attribute(new Color(colorAtPoint), new Color(Color.Black)));
+                SetAttribute(new Attribute(new Color(colorAtPoint), new Color(Color.Black)));
                 this.AddRune(x, y, (Rune)logLine[i]);
             }
         }
@@ -1230,6 +1231,7 @@ public class Editor : Runnable, IErrorReporter
         }
     }
 
+    /// <inheritdoc/>
     public void ShowErrorThatViewIsUsedByOthers(Design[] usedBy)
     {
         if (usedBy.Length == 1)

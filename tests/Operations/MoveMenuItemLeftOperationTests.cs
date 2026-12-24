@@ -114,9 +114,9 @@ internal class MoveMenuItemLeftOperationTests : Tests
             {
                 new MenuBarItem("New", new MenuItem[]
                 {
-                    new MenuItem("Document", null, () => { }),
-                    new MenuItem("Spreadsheet", null, () => { }),
-                    new MenuItem("Video Game", null, () => { }),
+                    new MenuItem("Document", string.Empty, () => { }),
+                    new MenuItem("Spreadsheet", string.Empty, () => { }),
+                    new MenuItem("Video Game", string.Empty, () => { }),
                 }),
             }),
         };

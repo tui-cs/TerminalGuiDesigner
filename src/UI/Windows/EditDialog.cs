@@ -27,6 +27,7 @@ public class EditDialog : Window
     /// Initializes a new instance of the <see cref="EditDialog"/> class.
     /// </summary>
     /// <param name="design">The <see cref="Design"/> on which you want to set properties.</param>
+    /// <param name="app">The current application.</param>
     public EditDialog(IApplication app, Design design)
     {
         this.app = app;

@@ -1,3 +1,4 @@
+#nullable enable annotations
 
 //------------------------------------------------------------------------------
 
@@ -17,6 +18,7 @@ namespace TerminalGuiDesigner.UI.Windows {
     using System.Text;
     using Terminal.Gui.Text;
 
+    /// <summary>Edits the value and label of a slider option.</summary>
     public partial class SliderOptionEditor : IValueGetterDialog
     {
         private readonly IApplication app;
@@ -34,11 +36,11 @@ namespace TerminalGuiDesigner.UI.Windows {
         public object ActualResult { get; internal set; }
 
         /// <summary>
-        /// Creates a new instance of the Designer to create an instance of <see cref="SliderOption{T}"/>
-        /// where T is of <see cref="Type"/> <paramref name="genericTypeArgument"/>.
+        /// Creates an editor for a slider option of the specified value type.
         /// </summary>
-        /// <param name="genericTypeArgument">The T Type of the <see cref="SliderOption{T}"/> you want to design</param>
+        /// <param name="genericTypeArgument">The type of the option value.</param>
         /// <param name="oldValue">Previous value (if editing an existing instance).</param>
+        /// <param name="app">The current application.</param>
         public SliderOptionEditor(IApplication app, Type genericTypeArgument, object? oldValue) {
             InitializeComponent();
 

@@ -4,7 +4,7 @@ using System.Collections.ObjectModel;
 namespace UnitTests;
 
 [TestFixture]
-public class TypeExtensionTests
+internal class TypeExtensionTests
 {
     [Test]
     public void IReadOnlyListOfString_IsDetected()

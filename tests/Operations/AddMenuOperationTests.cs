@@ -104,8 +104,8 @@ internal class AddMenuOperationTests : Tests
         ClassicAssert.AreEqual("Fish2", viewIn.SubViews.OfType<MenuBarItem>().ElementAt(2).Title.ToString());
 
         // Check that the .Designer.cs is producing sensible private field names
-        FileAssert.Exists(((Design)viewIn.Data).SourceCode.DesignerFile);
-        var code = File.ReadAllText(((Design)viewIn.Data).SourceCode.DesignerFile.FullName);
+        FileAssert.Exists(GetDesign(viewIn).SourceCode.DesignerFile);
+        var code = File.ReadAllText(GetDesign(viewIn).SourceCode.DesignerFile.FullName);
 
         StringAssert.Contains("private Terminal.Gui.Views.MenuBarItem fileMenu;", code);
         StringAssert.Contains("private Terminal.Gui.Views.MenuBarItem fishMenu;", code);

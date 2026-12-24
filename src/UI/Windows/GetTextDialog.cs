@@ -28,7 +28,7 @@ internal class GetTextDialog
 
         this.win = new Window()
         {
-            Title = this.args.WindowTitle,
+            Title = this.args.WindowTitle ?? string.Empty,
             X = 0,
             Y = 0,
         };

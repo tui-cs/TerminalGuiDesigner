@@ -27,7 +27,7 @@ public class PasteOperation : Operation
     /// <param name="app">The application instance.</param>
     /// <param name="addTo">The container <see cref="Design"/> into which to
     /// add the <see cref="Design"/>.  This allows for copying from one container
-    /// (e.g. <see cref="TabView"/>) but pasting into another.</param>
+    /// (e.g. <see cref="FrameView"/>) but pasting into another.</param>
     public PasteOperation(IApplication app, Design addTo) : base(app)
     {
         this.toCopy = CopyOperation.LastCopiedDesign;
@@ -145,7 +145,7 @@ public class PasteOperation : Operation
 
     private bool Paste(Design copy, Design into)
     {
-        var clone = ViewFactory.Create(copy.View.GetType());
+        var clone = ViewFactory.CreateForType(copy.View.GetType());
         var addOperation = new AddViewOperation(App, clone, into, null);
 
         // couldn't add for some reason

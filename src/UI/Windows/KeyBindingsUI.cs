@@ -19,13 +19,16 @@ namespace TerminalGuiDesigner.UI.Windows {
     using Terminal.Gui;
     using Terminal.Gui.Input;
 
+    /// <summary>Edits the keyboard shortcuts used by the designer.</summary>
     public partial class KeyBindingsUI {
         private readonly IApplication app;
         private readonly KeyMap keyMap;
         private readonly PropertyInfo[] _props;
 
+        /// <summary>Gets or sets whether to save the edited shortcuts.</summary>
         public bool Save { get; set; } = false;
 
+        /// <summary>Creates a shortcut editor for the supplied key map.</summary>
         public KeyBindingsUI(IApplication app, KeyMap keyMap) {
             this.app = app;
             this.keyMap = keyMap;

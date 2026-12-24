@@ -35,7 +35,7 @@ internal class ListViewTests : Tests
         Assume.That( ( ) => initialListView.Source =  listViewContents.ToListDataSource(), Throws.Nothing );
         Assume.That( initialListView.Source, Has.Count.EqualTo( listViewContents.Count ) );
 
-        IList initialListViewSource = initialListView.Source.ToList( );
+        IList initialListViewSource = initialListView.Source!.ToList( );
         Assume.That( initialListViewSource, Is.Not.Null.And.Not.Empty );
         Assume.That( initialListViewSource, Is.EquivalentTo( listViewContents ) );
 
@@ -52,7 +52,7 @@ internal class ListViewTests : Tests
         var listViewFromGeneratedCode = designBackIn.View.GetActualSubviews( ).OfType<ListView>( ).SingleOrDefault( );
         Assert.That( listViewFromGeneratedCode, Is.Not.Null.And.InstanceOf<ListView>( ) );
 
-        IList finalListViewSource = listViewFromGeneratedCode!.Source.ToList( );
+        IList finalListViewSource = listViewFromGeneratedCode!.Source!.ToList( );
 
         // Check that the compiled ListView has the same default values it was created with.
         Assert.That( listViewFromGeneratedCode.Source, Is.Not.Null.And.InstanceOf<IListDataSource>( ) );

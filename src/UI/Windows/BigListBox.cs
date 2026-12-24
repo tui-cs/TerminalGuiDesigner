@@ -24,7 +24,7 @@ public class BigListBox<T>
     private readonly ListView listView;
     private readonly bool addNull;
     private readonly TextField? searchBox;
-    private readonly object callback;
+    private readonly object? callback;
 
     /// <summary>
     /// If the public constructor was used then this is the fixed list we were initialized with.
@@ -203,7 +203,8 @@ public class BigListBox<T>
     {
         app.Run(this.win);
 
-        app.RemoveTimeout(this.callback);
+        if (this.callback != null)
+            app.RemoveTimeout(this.callback);
 
         return this.okClicked;
     }

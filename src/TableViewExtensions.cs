@@ -17,7 +17,9 @@ public static class TableViewExtensions
     /// <returns>Underlying data table wrapped by <paramref name="tv"/>.</returns>
     public static DataTable GetDataTable(this TableView tv)
     {
-        return ((DataTableSource)tv.Table).DataTable;
+        return tv.Table is DataTableSource source
+            ? source.DataTable
+            : throw new InvalidOperationException("The table must use a DataTableSource.");
     }
 
     /// <summary>

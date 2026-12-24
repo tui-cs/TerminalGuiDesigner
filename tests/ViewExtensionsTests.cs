@@ -33,7 +33,7 @@ internal class ViewExtensionsTests : Tests
         // Hit test does not find things that are not designable
         v.Data = new Design(App, new SourceCodeFile("MyView.cs"), "myview", v);
 
-        App.TopRunnableView.Add(v);
+        App.TopRunnableView!.Add(v);
         bool isLowerRight;
         bool isBorder;
 
@@ -111,7 +111,7 @@ internal class ViewExtensionsTests : Tests
         f.Data = new Design(App, new SourceCodeFile("MyView.cs"), "myframe", f);
 
         w.Add(f);
-        Application.Begin(w);
+        App.Begin(w);
         w.LayoutSubViews();
 
         ClassicAssert.AreSame(w, w.HitTest(App, new Mouse {Position = new Point(13, 0) }, out var isBorder, out _),

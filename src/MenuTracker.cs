@@ -147,7 +147,7 @@ public class MenuTracker
     public bool TryGetParent( MenuItem item, [NotNullWhen( true )] out MenuBar? hostBar, [NotNullWhen( true )] out MenuItem? parentItem )
     {
         var parentCandidate = GetParent( item, out hostBar );
-        if ( parentCandidate is null )
+        if ( parentCandidate is null || hostBar is null )
         {
             hostBar = null;
             parentItem = null;

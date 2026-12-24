@@ -836,7 +836,7 @@ internal class MenuBarTests : Tests
         {
             fileMenu.GetMenuItems(out _)[0],
             toReturn.Head2,
-            new( "Head3", null, static ( ) => { } ),
+            new( "Head3", string.Empty, static ( ) => { } ),
         });
 
         return toReturn;
@@ -848,7 +848,7 @@ internal class MenuBarTests : Tests
 
             static MenuItem CreateHead2Child1Item( )
             {
-                return new( "Child1", null, static ( ) => { } )
+                return new( "Child1", string.Empty, static ( ) => { } )
                 {
                     Data = "Child1",
                     Key = Key.J.WithCtrl,
@@ -857,7 +857,7 @@ internal class MenuBarTests : Tests
 
             static MenuItem CreateHead2Child2Item( )
             {
-                return new( "Child2", null, static ( ) => { } )
+                return new( "Child2", string.Empty, static ( ) => { } )
                 {
                     Data = "Child2",
                     Key = Key.F.WithCtrl,

@@ -30,7 +30,7 @@ namespace UnitTests
             },out _);
 
             // After reloading Designer
-            var d = (Design)result.Data;
+            var d = GetDesign(result);
             var prop = d.GetDesignableProperties().Single(p => p.PropertyInfo.Name.Equals(nameof(View.Visible)));
 
             ClassicAssert.AreEqual(false, prop.GetValue());

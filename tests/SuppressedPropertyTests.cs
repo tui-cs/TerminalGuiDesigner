@@ -2,7 +2,7 @@
 
 namespace UnitTests;
 
-public class SuppressedPropertyTests : Tests
+internal class SuppressedPropertyTests : Tests
 {
     [Test]
     public void TestCanFocusCorrect()
@@ -13,7 +13,7 @@ public class SuppressedPropertyTests : Tests
         Assert.That(lbl.CanFocus,Is.True);
         var p = d.GetDesignableProperty(nameof(View.CanFocus));
         Assert.That(p,Is.InstanceOf<SuppressedProperty>());
-        Assert.That(p.GetValue(),Is.False);
+        Assert.That(p!.GetValue(),Is.False);
     }
 
     [Test]
@@ -34,6 +34,6 @@ public class SuppressedPropertyTests : Tests
         Assert.That(lbl.CanFocus, Is.True);
         var p = d.GetDesignableProperty(nameof(View.CanFocus));
         Assert.That(p, Is.InstanceOf<SuppressedProperty>());
-        Assert.That(p.GetValue(), Is.False);
+        Assert.That(p!.GetValue(), Is.False);
     }
 }

@@ -17,14 +17,14 @@
                 // When TreeView is empty it is invisible, so should show border
                 Assert.That(v.IsBorderlessContainerView, Is.True);
 
-                objectsProperty.SetValue(
+                objectsProperty!.SetValue(
                     new List<FileSystemInfo>(
                         new FileSystemInfo[] {
                             new DirectoryInfo("/"),
                             new FileInfo("/blah.txt")
                         }));
 
-                Assert.That(v.Objects.Count, Is.EqualTo(2));
+                Assert.That(v.Objects, Has.Exactly(2).Items);
                 Assert.That(v.TreeBuilder, Is.Not.Null);
 
                 // Once tree view is no longer empty it can loose its 'invisible' border
@@ -33,13 +33,11 @@
             }, out var viewAfter);
 
 
-            Assert.That(viewAfter.Objects.Count, Is.EqualTo(2));
+            var objects = viewAfter.Objects?.ToArray() ?? throw new AssertionException("Missing tree objects.");
+            Assert.That(objects, Has.Length.EqualTo(2));
 
-            Assert.That(viewAfter.Objects.Count, Is.EqualTo(2));
-            Assert.That(viewAfter.Objects.Count, Is.EqualTo(2));
-
-            Assert.That(viewAfter.Objects.ElementAt(0).ToString(), Is.EqualTo(new DirectoryInfo("/").ToString()));
-            Assert.That(viewAfter.Objects.ElementAt(1).ToString(), Is.EqualTo(new FileInfo("/blah.txt").ToString()));
+            Assert.That(objects[0].ToString(), Is.EqualTo(new DirectoryInfo("/").ToString()));
+            Assert.That(objects[1].ToString(), Is.EqualTo(new FileInfo("/blah.txt").ToString()));
             Assert.That(viewAfter.TreeBuilder, Is.Not.Null);
 
             Assert.That(viewAfter.IsBorderlessContainerView, Is.False);
@@ -52,7 +50,7 @@
 
             Assert.That(viewAfter.TreeBuilder, Is.InstanceOf<DelegateTreeBuilder<FileSystemInfo>>());
 
-            var builder = (DelegateTreeBuilder<FileSystemInfo>)viewAfter.TreeBuilder;
+            var builder = (DelegateTreeBuilder<FileSystemInfo>)viewAfter.TreeBuilder!;
             Assert.That(builder.CanExpand(new DirectoryInfo(".")), Is.True);
             Assert.That(builder.CanExpand(new FileInfo(".")), Is.False);
         }

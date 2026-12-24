@@ -522,10 +522,10 @@ internal class PosTests : Tests
         switch ( property )
         {
             case "X":
-                btn.X = ( (Design)lbl.Data ).CreatePosRelative( side, offset );
+                btn.X = GetDesign(lbl).CreatePosRelative( side, offset );
                 break;
             case "Y":
-                btn.Y = ( (Design)lbl.Data ).CreatePosRelative( side, offset );
+                btn.Y = GetDesign(lbl).CreatePosRelative( side, offset );
                 break;
             default:
                 throw new ArgumentException( $"Unknown property for test '{property}'" );

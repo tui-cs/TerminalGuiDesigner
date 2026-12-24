@@ -6,9 +6,9 @@ using Terminal.Gui.ViewBase;
 namespace TerminalGuiDesigner.Operations;
 
 /// <summary>
-/// Changes a property on a child object (e.g. <see cref="MenuItem"/>) that has no
+/// Changes a property on a child object (e.g. <see cref="Terminal.Gui.Views.MenuItem"/>) that has no
 /// <see cref="Design"/> wrapper.  Mirrors the memento pattern of <see cref="SetPropertyOperation"/>
-/// but uses raw <see cref="PropertyInfo"/> rather than the <see cref="Property"/> abstraction.
+/// but uses raw <see cref="PropertyInfo"/> rather than the <see cref="ToCode.Property"/> abstraction.
 /// </summary>
 public class SetChildPropertyOperation : Operation
 {

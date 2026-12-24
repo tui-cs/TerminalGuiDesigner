@@ -16,7 +16,7 @@ internal class OptionSelectorTests : Tests
 
         Assert.Multiple( ( ) =>
         {
-            Assert.That( rgIn.Labels[ 0 ], Is.EqualTo( "Option 1" ) );
+            Assert.That( rgIn.Labels![ 0 ], Is.EqualTo( "Option 1" ) );
             Assert.That( rgIn.Labels[ 1 ], Is.EqualTo( "Option 2" ) );
         } );
     }
@@ -30,7 +30,7 @@ internal class OptionSelectorTests : Tests
 
         Assert.Multiple( ( ) =>
         {
-            Assert.That( rgIn.Labels[ 0 ], Is.EqualTo( "Fish" ) );
+            Assert.That( rgIn.Labels![ 0 ], Is.EqualTo( "Fish" ) );
             Assert.That( rgIn.Labels[ 1 ], Is.EqualTo( "Cat" ) );
             Assert.That( rgIn.Labels[ 2 ], Is.EqualTo( "Balloon" ) );
         } );

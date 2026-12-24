@@ -156,6 +156,7 @@ public abstract class ToCodeBase
     }
 
 
+    /// <summary>Builds a code expression for a key binding.</summary>
     protected CodeExpression GetKeyCodeExpression(Key key)
     {
         return new CodeObjectCreateExpression(
@@ -163,6 +164,7 @@ public abstract class ToCodeBase
              new CodePrimitiveExpression(key.KeyCode.ToString()));
     }
 
+    /// <summary>Builds a code expression for a Unicode scalar value.</summary>
     protected CodeExpression GetRuneExpression(Rune rune)
     {
         char[] chars = new char[rune.Utf16SequenceLength];

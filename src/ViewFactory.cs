@@ -107,8 +107,7 @@ public static class ViewFactory
     ///   collection of a new <see cref="MenuBar" />
     /// </summary>
     /// <value>
-    ///   A new single-element array of <see cref="MenuBarItem" />, with default text, an empty
-    ///   <see cref="MenuItem.Action" />, and empty <see cref="MenuItem.Help" /> string.
+    ///   A single menu bar item with default text.
     /// </value>
     internal static MenuBarItem[] DefaultMenuBarItems
     {
@@ -387,8 +386,11 @@ public static class ViewFactory
     /// <returns>A new instance of <see cref="Type" /> <paramref name="requestedType" />.</returns>
     /// <exception cref="Exception">Thrown if <see cref="Type" /> is not a subclass of <see cref="View" />.</exception>
     /// <remarks>Delegates to <see cref="Create{T}" />, for types supported by that method.</remarks>
-    [Obsolete( "Migrate to using generic Create<T> method" )]
-    public static View Create( Type requestedType )
+    [Obsolete("Use Create<T>() for known types or CreateForType(Type) for runtime types.")]
+    public static View Create(Type requestedType) => CreateForType(requestedType);
+
+    /// <summary>Creates a view when the requested type is determined at runtime.</summary>
+    public static View CreateForType(Type requestedType)
     {
         if (requestedType.IsGenericType)
         {
@@ -434,6 +436,7 @@ public static class ViewFactory
         };
     }
 
+    /// <summary>Creates a new view with the same generic type as the supplied view.</summary>
     public static T CreateAnother<T>( T oneOfThese )
         where T : View, new( )
     {

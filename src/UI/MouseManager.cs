@@ -23,6 +23,7 @@ public class MouseManager
     private Point? selectionStart = null;
     private Point? selectionEnd = null;
 
+    /// <summary>Handles mouse input for the specified application.</summary>
     public MouseManager(IApplication app)
     {
         this.app = app;
@@ -46,10 +47,10 @@ public class MouseManager
     public IErrorReporter? ErrorReporter;
 
     /// <summary>
-    /// Responds to <see cref="Application.MouseEventArgs"/>(by changing a 'drag a box' selection area
-    /// or starting a resize etc).
+    /// Handles mouse input by changing a selection box
+    /// or starting a resize.
     /// </summary>
-    /// <param name="m">The <see cref="MouseEventArgs"/> reported by <see cref="Application.MouseEventArgs"/>.</param>
+    /// <param name="m">The mouse event to handle.</param>
     /// <param name="viewBeingEdited">The root <see cref="Design"/> that is open in the <see cref="Editor"/>.</param>
     public void HandleMouse(Mouse m, Design viewBeingEdited)
     {

@@ -30,7 +30,7 @@ public class TreeObjectsProperty<T> : Property, ITreeObjectsProperty where T : c
               ?? throw new MissingFieldException("Expected property was missing from TreeView"))
     {
         treeView = (TreeView<T>)design.View;
-        value = new List<T>(treeView.Objects);
+        value = treeView.Objects?.ToList() ?? new List<T>();
     }
 
     /// <inheritdoc/>

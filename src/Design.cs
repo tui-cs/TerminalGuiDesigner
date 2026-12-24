@@ -32,6 +32,7 @@ public class Design
     private readonly List<Property> designableProperties;
     private readonly Logger logger = LogManager.GetCurrentClassLogger();
 
+    /// <summary>Gets the application hosting this design.</summary>
     public IApplication App { get; }
 
     /// <summary>
@@ -290,16 +291,14 @@ public class Design
 
 
     /// <summary>
-    /// Returns all <see cref="Operation"/> that can be performed on the view at position <paramref name="pos"/>
+    /// Returns operations available for this view, optionally at a mouse position,
     /// e.g. 'rename the right clicked column at this point'.
     /// </summary>
-    /// <param name="pos">If this was triggered by a click then the position of the click
-    /// may inform what operations are returned (e.g. right clicking a specific table view column).  Otherwise
-    /// <see cref="Point.Empty"/>.</param>
-    /// <returns>All view specific <see cref="IOperation"/> that are supported at the <paramref name="pos"/>.</returns>
+    /// <param name="mouse">The mouse event that triggered the request, if any.</param>
+    /// <returns>The operations supported at the requested position.</returns>
     public IEnumerable<IOperation> GetExtraOperations(Mouse? mouse = null)
     {
-        var pos = mouse == null ? Point.Empty: View.ScreenToViewport(mouse.Position.Value);
+        var pos = mouse?.Position is Point point ? View.ScreenToViewport(point) : Point.Empty;
 
         // Extra TableView operations
         if (this.View is TableView tv)
