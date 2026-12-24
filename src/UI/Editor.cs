@@ -920,28 +920,42 @@ public class Editor : Runnable, IErrorReporter
 
     private void Editor_Closing(object? sender, CancelEventArgs<bool> obj)
     {
+        if (!this.ConfirmUnsavedChanges())
+        {
+            obj.Cancel = true;
+        }
+    }
+
+    private bool ConfirmUnsavedChanges()
+    {
         if (this.viewBeingEdited == null)
         {
-            return;
+            return true;
         }
 
-        if (this.HasUnsavedChanges)
+        OperationManager.Instance.FlushPending();
+        if (!this.HasUnsavedChanges)
         {
-            int answer = ChoicesDialog.Query(app, "Unsaved Changes", $"You have unsaved changes to {this.viewBeingEdited.SourceCode.DesignerFile.Name}", "Save", "Don't Save", "Cancel");
+            return true;
+        }
 
-            if (answer == 0)
-            {
-                this.Save();
-            }
-            else
-            if (answer == 1)
-            {
-                return;
-            }
-            else
-            {
-                obj.Cancel = true;
-            }
+        int answer = ChoicesDialog.Query(app, "Unsaved Changes",
+            $"You have unsaved changes to {this.viewBeingEdited.SourceCode.DesignerFile.Name}",
+            "Save", "Don't Save", "Cancel");
+        if (answer != 0)
+        {
+            return answer == 1;
+        }
+
+        try
+        {
+            this.Save();
+            return true;
+        }
+        catch (Exception ex)
+        {
+            ExceptionViewer.ShowException(app, "Failed to save the current design", ex);
+            return false;
         }
     }
 
@@ -1276,6 +1290,11 @@ public class Editor : Runnable, IErrorReporter
     }
     private void Open()
     {
+        if (!this.ConfirmUnsavedChanges())
+        {
+            return;
+        }
+
         var ofd = new OpenDialog()
         {
             Title = "Open",
@@ -1320,6 +1339,11 @@ public class Editor : Runnable, IErrorReporter
 
     private void New()
     {
+        if (!this.ConfirmUnsavedChanges())
+        {
+            return;
+        }
+
         if (!Modals.Get(app, "Create New View", "Ok", GetSupportedRootViews(), null, out var selected))
         {
             return;
@@ -1539,6 +1563,7 @@ public class Editor : Runnable, IErrorReporter
 
             // Load new instance
             this.viewBeingEdited = design;
+            this.LastSavedOperation = null;
 
             // And add it to the editing window
             this.Add(this.viewBeingEdited.View);
