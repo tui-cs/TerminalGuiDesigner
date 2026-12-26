@@ -46,80 +46,40 @@ public class Modals
 
     internal static bool GetArray(IApplication app, string windowTitle, string entryLabel, Type arrayElement, Array? initialValue, out Array? result)
     {
-        var dlg = new GetTextDialog(
-            app,
-            new DialogArgs()
+        result = null;
+        var initialText = initialValue == null ? string.Empty : string.Join('\n', initialValue.ToList().Select(v => v?.ToString() ?? string.Empty));
+        if (!GetString(app, windowTitle, entryLabel, initialText, out var text, multiLine: true))
         {
-            WindowTitle = windowTitle,
-            EntryLabel = entryLabel,
-            MultiLine = true,
-        },
-            initialValue == null ? string.Empty : string.Join('\n', initialValue.ToList().Select(v => v?.ToString() ?? string.Empty)));
+            return false;
+        }
 
-        if (dlg.ShowDialog())
+        if (string.IsNullOrWhiteSpace(text))
         {
-            var resultText = dlg.ResultText;
-
-            if (string.IsNullOrWhiteSpace(resultText))
-            {
-                result = result = Array.CreateInstance(arrayElement, 0);
-                return true;
-            }
-
-            resultText = resultText.Replace("\r\n", "\n");
-            var newValues = resultText.Split('\n');
-
-            result = Array.CreateInstance(arrayElement, newValues.Length);
-
-            for (int i = 0; i < newValues.Length; i++)
-            {
-                result.SetValue(newValues[i].CastToReflected(arrayElement), i);
-            }
-
+            result = Array.CreateInstance(arrayElement, 0);
             return true;
         }
 
-        result = null;
-        return false;
+        var lines = text.Replace("\r\n", "\n").Split('\n');
+        var values = Array.CreateInstance(arrayElement, lines.Length);
+        for (int i = 0; i < lines.Length; i++)
+        {
+            try
+            {
+                values.SetValue(Convert.ChangeType(lines[i], arrayElement), i);
+            }
+            catch (Exception ex) when (ex is FormatException or OverflowException or InvalidCastException)
+            {
+                return false;
+            }
+        }
+
+        result = values;
+        return true;
     }
 
     internal static bool TryGetArray<T>(IApplication app, string windowTitle, string entryLabel, Array? initialValue, out Array? result)
     {
-        var dlg = new GetTextDialog(
-            app,
-            new ()
-            {
-                WindowTitle = windowTitle,
-                EntryLabel = entryLabel,
-                MultiLine = true,
-            },
-            initialValue == null ? string.Empty : string.Join('\n', initialValue.ToList().Select(v => v?.ToString() ?? string.Empty)));
-
-        if (dlg.ShowDialog())
-        {
-            var resultText = dlg.ResultText;
-
-            if (string.IsNullOrWhiteSpace(resultText))
-            {
-                result = Array.Empty<T>( );
-                return true;
-            }
-
-            resultText = resultText.Replace("\r\n", "\n");
-            var newValues = resultText.Split('\n');
-
-            result = new T[newValues.Length];
-
-            for (int i = 0; i < newValues.Length; i++)
-            {
-                result.SetValue(newValues[i].CastToReflected(typeof(T)), i);
-            }
-
-            return true;
-        }
-
-        result = null;
-        return false;
+        return GetArray(app, windowTitle, entryLabel, typeof(T), initialValue, out result);
     }
 
     internal static bool GetString(IApplication app, string windowTitle, string entryLabel, string? initialValue, out string? result, bool multiLine = false)

@@ -8,6 +8,21 @@ namespace UnitTests;
 internal class OptionSelectorTests : Tests
 {
     [Test]
+    public void RoundTrip_PreservesCustomOptionValues()
+    {
+        var selector = RoundTrip<Window, OptionSelector>(static (_, view) =>
+        {
+            view.Labels = ["Credit", "Debit"];
+            view.Values = new[] { 3, -4 };
+        }, out _);
+
+        Assert.That(selector.Labels, Is.EqualTo(new[] { "Credit", "Debit" }));
+        Assert.That(selector.Values, Is.EqualTo(new[] { 3, -4 }));
+        selector.Value = -4;
+        Assert.That(selector.Value, Is.EqualTo(-4));
+    }
+
+    [Test]
     public void RoundTrip_PreserveOptionSelectors( )
     {
         var rgIn = RoundTrip<Window, OptionSelector>( static ( _, _ ) => { }, out _ );
@@ -19,6 +34,8 @@ internal class OptionSelectorTests : Tests
             Assert.That( rgIn.Labels[ 0 ], Is.EqualTo( "Option 1" ) );
             Assert.That( rgIn.Labels[ 1 ], Is.EqualTo( "Option 2" ) );
         } );
+        rgIn.Labels = ["One", "Two", "Three"];
+        Assert.That(rgIn.Values, Is.EqualTo(new[] { 0, 1, 2 }));
     }
 
     [Test]

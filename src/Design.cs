@@ -842,7 +842,10 @@ public class Design
 
         if (this.View is OptionSelector)
         {
-            yield return this.CreateProperty(nameof(OptionSelector.Labels));
+            // Enum selectors own their values and reject direct assignments.
+            yield return viewType.IsGenericType(typeof(OptionSelector<>))
+                ? this.CreateProperty(nameof(OptionSelector.Labels))
+                : new SelectorOptionsProperty(this);
             this.View.MouseBindings.Clear();
         }
 

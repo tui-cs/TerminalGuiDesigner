@@ -50,6 +50,11 @@ namespace TerminalGuiDesigner.UI
         internal static bool GetNewValue(IApplication app, string propertyName, Design design, Type type, object? oldValue, out object? newValue, bool allowMultiLine)
         {
             newValue = null;
+            if (type == typeof(SelectorOption))
+            {
+                using var editor = new SelectorOptionEditor(app, (SelectorOption?)oldValue);
+                return RunEditor(app, editor, out newValue);
+            }
             if (type.IsGenericType && type.GetGenericTypeDefinition() == typeof(LinearRangeOption<>))
             {
                 return RunEditor(app, new SliderOptionEditor(app, type.GetGenericArguments()[0], oldValue), out newValue);
@@ -115,20 +120,8 @@ namespace TerminalGuiDesigner.UI
                 }
                 else
                 {
-                    var designer = new ArrayEditor(app, design, type.GetElementTypeEx(), (IList)oldValue);
-                    app.Run(designer);
-
-                    if (!designer.Cancelled)
-                    {
-                        newValue = designer.ResultAsList;
-                        return true;
-                    }
-                    else
-                    {
-                        // user cancelled designing the Dim
-                        newValue = null;
-                        return false;
-                    }
+                    using var editor = new ArrayEditor(app, design, elementType, (IList?)oldValue ?? Array.Empty<object>());
+                    return RunEditor(app, editor, out newValue);
                 }
             }
             else
