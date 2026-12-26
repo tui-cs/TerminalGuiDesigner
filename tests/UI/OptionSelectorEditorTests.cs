@@ -153,6 +153,64 @@ internal class OptionSelectorEditorTests : Tests
         Assert.That(selector.Values, Is.EqualTo(new[] { -4 }));
     }
 
+    [TestCase(true)]
+    [TestCase(false)]
+    public void ReopeningOptionsDistinguishesExplicitIndicesFromAutomaticValues(bool automatic)
+    {
+        using var selector = ViewFactory.Create<OptionSelector>();
+        Assert.That(Edit(selector, editor =>
+        {
+            for (int i = 0; i < 2; i++)
+            {
+                Rows(editor).SelectedItem = i;
+                OnOpen<SelectorOptionEditor>(item =>
+                {
+                    var fields = item.SubViews.OfType<TextField>().ToArray();
+                    fields[0].Text = i == 0 ? "Credit" : "Debit";
+                    fields[1].Text = automatic ? string.Empty : i.ToString();
+                    Click(item, "Ok");
+                });
+                Click(editor, "Edit");
+            }
+
+            Click(editor, "Ok");
+        }), Is.True);
+
+        MoveDebitUp(selector);
+        var expected = automatic ? new[] { 0, 1 } : new[] { 1, 0 };
+        Assert.That(selector.Labels, Is.EqualTo(new[] { "Debit", "Credit" }));
+        Assert.That(selector.Values, Is.EqualTo(expected));
+        OperationManager.Instance.Undo();
+        Assert.That(selector.Labels, Is.EqualTo(new[] { "Credit", "Debit" }));
+        Assert.That(selector.Values, Is.EqualTo(new[] { 0, 1 }));
+        OperationManager.Instance.Redo();
+        Assert.That(selector.Values, Is.EqualTo(expected));
+    }
+
+    [Test]
+    public void ExplicitIndicesRemainPairedAfterCodeGeneration()
+    {
+        using var selector = RoundTrip<Window, OptionSelector>(static (_, view) =>
+        {
+            view.Labels = ["Credit", "Debit"];
+            view.Values = new[] { 0, 1 };
+        }, out var original);
+        using var source = original;
+        MoveDebitUp(selector);
+        Assert.That(selector.Labels, Is.EqualTo(new[] { "Debit", "Credit" }));
+        Assert.That(selector.Values, Is.EqualTo(new[] { 1, 0 }));
+    }
+
+    private void MoveDebitUp(OptionSelector selector)
+    {
+        Assert.That(Edit(selector, editor =>
+        {
+            Rows(editor).SelectedItem = 1;
+            Click(editor, "Move Up");
+            Click(editor, "Ok");
+        }), Is.True);
+    }
+
     [Test]
     public void AutomaticValuesFollowPositionsAfterMove()
     {

@@ -19,7 +19,8 @@ internal sealed class SelectorOptionsProperty(Design design)
         {
             var labels = Selector.Labels ?? [];
             var values = Selector.Values ?? [];
-            bool automatic = values.SequenceEqual(Enumerable.Range(0, labels.Count));
+            // Terminal.Gui returns the assigned list, but generates a fresh list for Auto.
+            bool automatic = !ReferenceEquals(values, Selector.Values);
             return labels.Select((label, index) => new SelectorOption(label,
                 !automatic && index < values.Count ? values[index] : null)).ToList();
         }
@@ -35,8 +36,9 @@ internal sealed class SelectorOptionsProperty(Design design)
     {
         var options = (List<SelectorOption>?)value ?? [];
         Selector.Labels = options.Select(option => option.Label).ToArray();
-        var values = options.Select((option, index) => option.Value ?? index).ToArray();
-        Selector.Values = values.SequenceEqual(Enumerable.Range(0, options.Count)) ? null : values;
+        Selector.Values = options.Any(option => option.Value.HasValue)
+            ? options.Select((option, index) => option.Value ?? index).ToArray()
+            : null;
     }
 
     public override void ToCode(CodeDomArgs args)
